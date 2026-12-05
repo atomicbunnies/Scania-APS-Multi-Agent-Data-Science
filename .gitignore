@@ -1,0 +1,38 @@
+# Local datasets and derived data
+/data/*
+!/data/checksums.sha256
+
+# Credentials and local environment settings
+.env
+.env.*
+!.env.example
+/.aws/
+/.codex/auth.json
+/.codex/config.toml
+*.pem
+*.key
+
+# Private agent evidence and session data
+/.codex/sessions/
+/.codex/archived_sessions/
+/.codex/log/
+/.codex/history.jsonl
+/.codex/state*.sqlite*
+/artifacts/private/
+/logs/
+*.jsonl
+*.log
+
+# Virtual environments and generated caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+/build/
+/dist/
+*.egg-info/
