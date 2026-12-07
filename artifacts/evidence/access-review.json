@@ -1,0 +1,9 @@
+{
+  "stage": "src.verify_development",
+  "status": "passed",
+  "opened_read_only": [
+    "aps_failure_training_set.csv"
+  ],
+  "denied": [],
+  "scope": "Python open audit events within this process"
+}

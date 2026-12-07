@@ -1,0 +1,28 @@
+{
+  "record_type": "specialist-authored execution record",
+  "specialist": "/root/data",
+  "stage": "official training data audit and fit-only EDA",
+  "attempt": 1,
+  "started_at_utc": "2026-12-07T03:27:49.676698+00:00",
+  "command": ".venv/bin/python -m src.guard src.data",
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"./src/guard.py\", line 72, in <module>\n    main()\n  File \"./src/guard.py\", line 57, in main\n    runpy.run_module(module, run_name=\"__main__\")\n  File \"<frozen runpy>\", line 229, in run_module\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"./src/data.py\", line 322, in <module>\n    main()\n  File \"./src/data.py\", line 275, in main\n    features, labels, provenance = load_training()\n                                   ^^^^^^^^^^^^^^^\n  File \"./src/data.py\", line 77, in load_training\n    training, labels, preamble_lines = parse_aps_csv(payload, TRAINING_ROWS)\n                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"./src/data.py\", line 41, in parse_aps_csv\n    raise ValueError(\"Unexpected APS header\")\nValueError: Unexpected APS header\n",
+  "resources": {
+    "wall_seconds": 1.884,
+    "child_peak_rss_bytes_darwin": 188497920
+  },
+  "instructions_read": {
+    "workflow/roles/data.md": "ef37acf0a517502bd184ae03399ba963f2b9080dab52634b1b02ec35e7a24a1a",
+    "skills/scania-data-audit/SKILL.md": "ebe9e606d58e70d785435cc1e9934cba129e008e6ed6e870a8cd2fb13bb1cd9e"
+  },
+  "protocol_sha256": "efc98133188b90a4580e32ccfeff03ff12f954db18bb7089f4c5459834b3ec34",
+  "implementation_sha256": "cdf3da4c82a9b09ac6b4659af90c5c18a7722c97de2cdda7832df1ecef04e02d",
+  "decision": "Stop for review",
+  "diagnosis": {
+    "command": "guarded training header diagnostic after training SHA-256 match",
+    "observed_stdout": "columns 171 unique 171 target class names outside initial pattern ['am_0', 'ec_00']",
+    "reason": "The initial parser incorrectly assumed that every predictor had a three-digit suffix.",
+    "correction": "Keep the target position, exact column count, uniqueness, and nonempty unpadded predictor names, while preserving the upstream name order."
+  }
+}

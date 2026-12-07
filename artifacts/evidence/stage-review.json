@@ -1,0 +1,203 @@
+{
+  "record_type": "independent specialist-authored execution and critique record",
+  "specialist": "/root/review",
+  "scope": "Official training input only through the guarded verification command, plus synthetic tests",
+  "commands": [
+    {
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "src.guard",
+        "src.verify_development"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 7.227,
+      "stdout": "Verified 6 candidate policies, 5 CV folds per candidate, and 60,000 row IDs.\nSelected hist_balanced at 0.08521845204385863 with development cost 7,160.\n",
+      "stderr": "  File \"./.venv/lib/python3.12/site-packages/joblib/externals/loky/backend/context.py\", line 264, in _count_physical_cores\n    cpu_count_physical = _count_physical_cores_darwin()\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"./.venv/lib/python3.12/site-packages/joblib/externals/loky/backend/context.py\", line 420, in _count_physical_cores_darwin\n    return int(cpu_info)\n           ^^^^^^^^^^^^^\n"
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.517,
+      "stdout": "",
+      "stderr": "test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance (test_data_audit.DataAuditTests.test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance) ... ok\ntest_group_concentrating_all_positives_is_rejected (test_data_audit.DataAuditTests.test_group_concentrating_all_positives_is_rejected) ... ok\ntest_overlapping_split_is_rejected (test_data_audit.DataAuditTests.test_overlapping_split_is_rejected) ... ok\ntest_parser_accepts_lowercase_na_and_preserves_position (test_data_audit.DataAuditTests.test_parser_accepts_lowercase_na_and_preserves_position) ... ok\ntest_parser_preserves_short_official_header_suffixes (test_data_audit.DataAuditTests.test_parser_preserves_short_official_header_suffixes) ... ok\ntest_parser_rejects_unexpected_missing_token (test_data_audit.DataAuditTests.test_parser_rejects_unexpected_missing_token) ... ok\ntest_allows_one_input_and_denies_other_reads_and_writes (test_development_guard.DevelopmentGuardTests.test_allows_one_input_and_denies_other_reads_and_writes) ... ok\ntest_out_of_scope_pipeline_fit_rejected_before_imputation (test_development_verification.FitPolicyTests.test_out_of_scope_pipeline_fit_rejected_before_imputation) ... ok\ntest_target_column_rejected (test_development_verification.FitPolicyTests.test_target_column_rejected) ... ok\ntest_altered_optimum_rejected (test_development_verification.MetricReconciliationTests.test_altered_optimum_rejected) ... ok\ntest_cost_and_threshold_reconstructed (test_development_verification.MetricReconciliationTests.test_cost_and_threshold_reconstructed) ... ok\ntest_equal_cost_prefers_fewer_false_negatives_even_with_tied_scores (test_development_verification.MetricReconciliationTests.test_equal_cost_prefers_fewer_false_negatives_even_with_tied_scores) ... ok\ntest_incorrect_cost_rejected (test_development_verification.MetricReconciliationTests.test_incorrect_cost_rejected) ... ok\ntest_nonminimum_candidate_rejected (test_development_verification.MetricReconciliationTests.test_nonminimum_candidate_rejected) ... ok\ntest_absent_class_rejected (test_development_verification.PartitionTests.test_absent_class_rejected) ... ok\ntest_cover_and_stratify (test_development_verification.PartitionTests.test_cover_and_stratify) ... ok\ntest_duplicate_predictor_group_split_rejected (test_development_verification.PartitionTests.test_duplicate_predictor_group_split_rejected) ... ok\ntest_overlap_rejected (test_development_verification.PartitionTests.test_overlap_rejected) ... ok\ntest_repeated_or_missing_row_rejected (test_development_verification.PartitionTests.test_repeated_or_missing_row_rejected) ... ok\ntest_claim_is_exclusive (test_final_gate.FinalGateTests.test_claim_is_exclusive) ... ok\ntest_rejects_approval_without_lock_identity (test_final_gate.FinalGateTests.test_rejects_approval_without_lock_identity) ... ok\ntest_rejects_changed_input (test_final_gate.FinalGateTests.test_rejects_changed_input) ... ok\ntest_valid_synthetic_release (test_final_gate.FinalGateTests.test_valid_synthetic_release) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 0.912s\n\nOK\n"
+    }
+  ],
+  "files_reviewed_sha256": {
+    "workflow/roles/reviewer.md": "b52738c894e43475b5fb007cfffa1a12b6bef4fb8ee63ed1951447eea786ead0",
+    "skills/scania-independent-review/SKILL.md": "5286c86bc19d61fbafeb8b9f9b3c85a5d098f549cb3491c46c852fa4e845333c",
+    "workflow/protocol.json": "efc98133188b90a4580e32ccfeff03ff12f954db18bb7089f4c5459834b3ec34",
+    "src/data.py": "8a7c725ac891926b10e6591bc679e0b7bf905400e433beca7b8dfc9465fad1a7",
+    "src/modeling.py": "0a73ea6f9f1fd53a23c03078d4d0171c3fd20ad078ecf0a752182282205c041f",
+    "src/fit_scope.py": "94a62ba856f810050dfac5072e3deb45de3c2f1e6fc7dc715dda46ae6d79e1a9",
+    "src/guard.py": "5c026440cbb574d6000555c0db4037a1dde1cd4dfc9b23a17dd6c41c7e85fd0c",
+    "src/verify_development.py": "7b78931bba2e7236186698af91de9693969b082425914791f3419d7691139e49",
+    "tests/test_development_verification.py": "23c17b1ad4cff8c21926201793a946112e7e8fefc65377e0b39b2f1dd35ae85b",
+    "artifacts/evidence/review-data.json": "03bf5632016cab33bbcd97ce5079d27419e64355ff96efdc1d4ba7866acde03e",
+    "artifacts/evidence/access-review.json": "f12bc4c31181e6a5a341db4399a85e4f62bb97b3adb33e0b80ff927c99a057ba",
+    "artifacts/development.json": "caebe61a49febdf19d38decfc7da3370bd069e750ae15af72715efdb61780722",
+    "artifacts/audit.json": "2946d7238deefca42b2405426fbe1a6dbe4f736b09f57e7ac0ac7b17670d994a",
+    "artifacts/evidence/verification.json": "08ebbfbe8a37b8a0a670c7654d10a3c3f47cb718c87bc1bf153be876a2150bd0"
+  },
+  "decision": "pass",
+  "synthetic_tests_passed": 23,
+  "findings": [
+    "Reconstructed outer and CV confusion and ranking metrics for every candidate from saved scores.",
+    "Independently reproduced each threshold minimum with all ROC decision boundaries.",
+    "Reproduced the validation scores using the locally retained pipeline snapshots.",
+    "Recomputed both logistic validation score arrays from finite fitted coefficients and transformed features with einsum and expit.",
+    "Matched all fold and outer scope hashes; independently checked stratification and duplicate isolation.",
+    "Verified the modeling and data audit hooks recorded only the expected training input."
+  ],
+  "limits": [
+    "The Python audit hook records in-process opens. Broader agent access is controlled by the task instructions.",
+    "Anonymized counters provide no reliable entity ID or timestamp, so broader independence is unverified.",
+    "The selected development validation estimates share data with model and threshold selection."
+  ],
+  "selected_model": "hist_balanced",
+  "selected_threshold": 0.08521845204385863,
+  "verified_cost": {
+    "all_negative": 100000,
+    "all_positive": 118000,
+    "logistic_balanced": 14640,
+    "logistic_indicators": 14880,
+    "hist_unweighted": 7890,
+    "hist_balanced": 7160
+  },
+  "estimated_score_differences": {
+    "logistic_balanced": 3.6637359812630166e-15,
+    "logistic_indicators": 7.993605777301127e-15
+  },
+  "fit_warnings": {
+    "all_negative": [],
+    "all_positive": [],
+    "logistic_balanced": [
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul"
+    ],
+    "logistic_indicators": [
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul"
+    ],
+    "hist_unweighted": [
+      "Could not find the number of physical cores for the following reason:\ninvalid literal for int() with base 10: ''\nReturning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use."
+    ],
+    "hist_balanced": []
+  },
+  "prediction_replay_warnings": {
+    "all_negative": [],
+    "all_positive": [],
+    "logistic_balanced": [
+      {
+        "category": "RuntimeWarning",
+        "message": "divide by zero encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "overflow encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "invalid value encountered in matmul"
+      }
+    ],
+    "logistic_indicators": [
+      {
+        "category": "RuntimeWarning",
+        "message": "divide by zero encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "overflow encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "invalid value encountered in matmul"
+      }
+    ],
+    "hist_unweighted": [
+      {
+        "category": "UserWarning",
+        "message": "Could not find the number of physical cores for the following reason:\ninvalid literal for int() with base 10: ''\nReturning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use."
+      }
+    ],
+    "hist_balanced": []
+  },
+  "warning_assessment": "The model specialist observed RuntimeWarnings from sklearn's matrix multiplication path. The alternate einsum and expit validation replay used finite transformed data, coefficients, intercepts, and decision scores and reproduced the logistic probabilities. The candidate panel and selection protocol were unchanged. Fold probability arrays also passed finite-range and metric checks."
+}

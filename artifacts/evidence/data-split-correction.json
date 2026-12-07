@@ -1,0 +1,30 @@
+{
+  "record_type": "specialist-authored execution artifact",
+  "specialist": "/root/data",
+  "stage": "synthetic split and parser correction",
+  "previous_attempts": [
+    {
+      "fixture": "2,500 synthetic rows, y[::25]=1, original row IDs 0 and 1 have identical predictors and conflicting labels",
+      "splitter": "StratifiedGroupKFold(shuffle=True), one outer/inner seed pair 255/256",
+      "entry_point": "src.data.make_splits(y, groups, protocol)",
+      "exit_code": 1,
+      "observed_output": "ValueError: No prespecified outer split passes the partition and CV checks"
+    },
+    {
+      "fixture": "Same 2,500-row synthetic fixture",
+      "splitter": "StratifiedGroupKFold(shuffle=True), eight seed pairs",
+      "entry_point": "src.data.make_splits(y, groups, protocol)",
+      "exit_code": 1,
+      "observed_output": "ValueError: No prespecified outer split passes the partition and CV checks"
+    }
+  ],
+  "correction": "Permute group IDs deterministically before StratifiedGroupKFold with shuffle disabled, so the mapping between group IDs and per-group class counts remains intact. Retain the 0.003 prevalence gate and up to eight seed pairs.",
+  "recheck": {
+    "command": ".venv/bin/python -m unittest discover -s tests -p test_data_audit.py -v",
+    "test_source_sha256": "11d944bfc052a367296cf59a6e869b7849a3d43df9a55d19f18071c8e4696cc4",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance (test_data_audit.DataAuditTests.test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance) ... ok\ntest_group_concentrating_all_positives_is_rejected (test_data_audit.DataAuditTests.test_group_concentrating_all_positives_is_rejected) ... ok\ntest_overlapping_split_is_rejected (test_data_audit.DataAuditTests.test_overlapping_split_is_rejected) ... ok\ntest_parser_accepts_lowercase_na_and_preserves_position (test_data_audit.DataAuditTests.test_parser_accepts_lowercase_na_and_preserves_position) ... ok\ntest_parser_rejects_unexpected_missing_token (test_data_audit.DataAuditTests.test_parser_rejects_unexpected_missing_token) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.795s\n\nOK\n"
+  },
+  "decision": "Pass synthetic audit preflight"
+}

@@ -1,0 +1,161 @@
+{
+  "record_kind": "specialist-authored execution record",
+  "agent_path": "/root/modeling",
+  "stage": "synthetic rehearsal",
+  "authentication": "The recorded command and this artifact are reproducible. This JSON is a human-readable agent return, not a native event export.",
+  "assignment": "Apply the modeling skill to the four approved synthetic scores and independently reconcile the cost.",
+  "role": {
+    "path": "workflow/roles/modeling.md",
+    "sha256": "4de539b5d247f1fb54ad9cc581ff13cca56cfeaa9a536ad6583ac0a1bd853374"
+  },
+  "skill": {
+    "path": "skills/scania-cost-modeling/SKILL.md",
+    "sha256": "e6ec6508dd806c4e83780b5152f95d12ba75371ceddff5a271c443fc71f399c8"
+  },
+  "executed_command": "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -c 'import hashlib\nimport json\nimport os\nfrom collections import Counter\nfrom pathlib import Path\nimport shlex\nimport sys\n\nrole = Path(\"workflow/roles/modeling.md\")\nskill = Path(\"skills/scania-cost-modeling/SKILL.md\")\noutput = Path(\"artifacts/evidence/rehearsal-modeling.json\")\nlabels = (0, 0, 1, 1)\nscores = (0.1, 0.65, 0.6, 0.8)\n\ndef evaluate(threshold):\n    predictions = tuple(int(score >= threshold) for score in scores)\n    counts = Counter(zip(labels, predictions, strict=True))\n    tn, fp, fn, tp = (counts[pair] for pair in ((0, 0), (0, 1), (1, 0), (1, 1)))\n    cost = 10 * fp + 500 * fn\n    row_penalty = {(0, 0): 0, (0, 1): 10, (1, 0): 500, (1, 1): 0}\n    independent_cost = sum(row_penalty[pair] for pair in zip(labels, predictions, strict=True))\n    if cost != independent_cost:\n        raise ValueError(\"Confusion-based cost disagrees with direct row penalties\")\n    return {\"threshold\": threshold if abs(threshold) != float(\"inf\") else (\"+inf\" if threshold > 0 else \"-inf\"),\n            \"predictions\": predictions, \"tn\": tn, \"fp\": fp, \"fn\": fn, \"tp\": tp,\n            \"total_cost\": cost, \"recalculated_cost\": independent_cost}\n\ncandidates = [float(\"inf\"), *sorted(set(scores), reverse=True), -float(\"inf\")]\nsweep = {threshold: evaluate(threshold) for threshold in candidates}\nwinner = min(candidates, key=lambda threshold: (sweep[threshold][\"total_cost\"], sweep[threshold][\"fn\"], -threshold))\nevidence = {\n    \"record_kind\": \"specialist-authored execution record\",\n    \"agent_path\": \"/root/modeling\",\n    \"stage\": \"synthetic rehearsal\",\n    \"authentication\": \"The recorded command and this artifact are reproducible. This JSON is a human-readable agent return, not a native event export.\",\n    \"assignment\": \"Apply the modeling skill to the four approved synthetic scores and independently reconcile the cost.\",\n    \"role\": {\"path\": str(role), \"sha256\": hashlib.sha256(role.read_bytes()).hexdigest()},\n    \"skill\": {\"path\": str(skill), \"sha256\": hashlib.sha256(skill.read_bytes()).hexdigest()},\n    \"executed_command\": shlex.join(sys.orig_argv),\n    \"selection_order\": [\"minimum total cost\", \"fewest false negatives\", \"highest numerical threshold\"],\n    \"inputs\": {\"labels\": labels, \"scores\": scores},\n    \"class_support\": {\"neg\": labels.count(0), \"pos\": labels.count(1)},\n    \"sweep\": list(sweep.values()),\n    \"default_threshold\": evaluate(0.5),\n    \"decision\": sweep[winner],\n}\noutput.write_text(json.dumps(evidence, indent=2, allow_nan=False) + \"\\n\", encoding=\"utf-8\")\nprint(json.dumps({\"evidence\": str(output), \"decision\": evidence[\"decision\"], \"sweep_points\": len(sweep)}))\n'",
+  "selection_order": [
+    "minimum total cost",
+    "fewest false negatives",
+    "highest numerical threshold"
+  ],
+  "inputs": {
+    "labels": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "scores": [
+      0.1,
+      0.65,
+      0.6,
+      0.8
+    ]
+  },
+  "class_support": {
+    "neg": 2,
+    "pos": 2
+  },
+  "sweep": [
+    {
+      "threshold": "+inf",
+      "predictions": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tn": 2,
+      "fp": 0,
+      "fn": 2,
+      "tp": 0,
+      "total_cost": 1000,
+      "recalculated_cost": 1000
+    },
+    {
+      "threshold": 0.8,
+      "predictions": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tn": 2,
+      "fp": 0,
+      "fn": 1,
+      "tp": 1,
+      "total_cost": 500,
+      "recalculated_cost": 500
+    },
+    {
+      "threshold": 0.65,
+      "predictions": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "tn": 1,
+      "fp": 1,
+      "fn": 1,
+      "tp": 1,
+      "total_cost": 510,
+      "recalculated_cost": 510
+    },
+    {
+      "threshold": 0.6,
+      "predictions": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "tn": 1,
+      "fp": 1,
+      "fn": 0,
+      "tp": 2,
+      "total_cost": 10,
+      "recalculated_cost": 10
+    },
+    {
+      "threshold": 0.1,
+      "predictions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "tn": 0,
+      "fp": 2,
+      "fn": 0,
+      "tp": 2,
+      "total_cost": 20,
+      "recalculated_cost": 20
+    },
+    {
+      "threshold": "-inf",
+      "predictions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "tn": 0,
+      "fp": 2,
+      "fn": 0,
+      "tp": 2,
+      "total_cost": 20,
+      "recalculated_cost": 20
+    }
+  ],
+  "default_threshold": {
+    "threshold": 0.5,
+    "predictions": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "tn": 1,
+    "fp": 1,
+    "fn": 0,
+    "tp": 2,
+    "total_cost": 10,
+    "recalculated_cost": 10
+  },
+  "decision": {
+    "threshold": 0.6,
+    "predictions": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "tn": 1,
+    "fp": 1,
+    "fn": 0,
+    "tp": 2,
+    "total_cost": 10,
+    "recalculated_cost": 10
+  }
+}

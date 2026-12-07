@@ -1,0 +1,26 @@
+{
+  "agent_path": "/root/modeling",
+  "record_kind": "supplemental specialist check",
+  "method": "Recomputed validation logistic probabilities from the locked estimator's imputed and scaled features, coefficients, and intercept with NumPy einsum and SciPy expit. Absolute and relative tolerances were 1e-12. Near-threshold rounding can change an equality comparison.",
+  "outputs": {
+    "logistic_balanced": {
+      "rows": 12000,
+      "maximum_absolute_probability_difference": 3.6637359812630166e-15,
+      "threshold_decision_disagreements_using_raw_einsum_rounding": 0,
+      "saved_threshold_cost": 14640,
+      "alternate_arithmetic_threshold_cost": 14640
+    },
+    "logistic_indicators": {
+      "rows": 12000,
+      "maximum_absolute_probability_difference": 7.993605777301127e-15,
+      "threshold_decision_disagreements_using_raw_einsum_rounding": 1,
+      "saved_threshold_cost": 14880,
+      "alternate_arithmetic_threshold_cost": 15380
+    }
+  },
+  "model_sha256": "ea1fd7a558f75049b5f758b863f3bbf9456de83c19170ee9fa44c788ca521a4d",
+  "prediction_sha256": "4e9bc0a66eca9051cc1d50c8c801db773cdc3acf2105c3f32bd377ff54933d4e",
+  "raw_input": [
+    "aps_failure_training_set.csv"
+  ]
+}

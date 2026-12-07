@@ -1,0 +1,37 @@
+{
+  "record_type": "specialist-authored execution artifact",
+  "stage": "synthetic rehearsal",
+  "specialist": "/root/data",
+  "recorded_at_utc": "2026-12-07T03:22:23.644162+00:00",
+  "input_path": "tests/rehearsal.csv",
+  "input_sha256": "57b9b0ff85e681074d7471680c21f329cfb410ba9e32157cd7c328c3565a0c9d",
+  "instructions_read": {
+    "workflow/roles/data.md": "ef37acf0a517502bd184ae03399ba963f2b9080dab52634b1b02ec35e7a24a1a",
+    "skills/scania-data-audit/SKILL.md": "ebe9e606d58e70d785435cc1e9934cba129e008e6ed6e870a8cd2fb13bb1cd9e"
+  },
+  "command": ".venv/bin/python - <<'PY' (inline_code) PY",
+  "inline_code": "import csv, hashlib, json\nfrom collections import Counter, defaultdict\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nfixture = Path(\"tests/rehearsal.csv\")\ndigest = hashlib.sha256(fixture.read_bytes()).hexdigest()\nexpected = \"57b9b0ff85e681074d7471680c21f329cfb410ba9e32157cd7c328c3565a0c9d\"\nif digest != expected:\n    raise ValueError(f\"Unexpected fixture digest: {digest}\")\n\nlabels = Counter()\ngroups = defaultdict(list)\nposition = 0\nmissing = 0\nwith fixture.open(newline=\"\") as stream:\n    reader = csv.reader(stream)\n    header = next(row for row in reader if row and row[0] == \"class\")\n    assert len(header) > 1 and len(set(header)) == len(header)\n    for position, row in enumerate(reader, start=1):\n        label, *features = row\n        assert len(row) == len(header) and label in {\"pos\", \"neg\"}\n        labels[label] += 1\n        missing += features.count(\"na\")\n        groups[tuple(features)].append((position - 1, label))\n\nduplicates = [group for group in groups.values() if len(group) > 1]\nconflicts = [group for group in duplicates if len({label for _, label in group}) > 1]\nresult = {\n    \"rows\": position,\n    \"class_counts\": dict(labels),\n    \"missing_cells\": missing,\n    \"duplicate_feature_groups\": len(duplicates),\n    \"conflicting_duplicate_groups\": len(conflicts),\n    \"conflicting_positions_and_labels\": conflicts,\n}\npaths = [\"workflow/roles/data.md\", \"skills/scania-data-audit/SKILL.md\"]\nrecord = {\n    \"record_type\": \"specialist-authored execution artifact\",\n    \"stage\": \"synthetic rehearsal\",\n    \"specialist\": \"/root/data\",\n    \"recorded_at_utc\": datetime.now(timezone.utc).isoformat(),\n    \"input_path\": str(fixture),\n    \"input_sha256\": digest,\n    \"instructions_read\": {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in paths},\n    \"command\": \".venv/bin/python - <<'PY' (inline_code) PY\",\n    \"inline_code\": CODE,\n    \"results\": result,\n    \"decision\": \"Keep conflicting identical predictors in one group without dropping either row.\" if conflicts else \"Keep identical predictors together across partitions.\",\n}\noutput = Path(\"artifacts/evidence/rehearsal-data.json\")\noutput.write_text(json.dumps(record, indent=2) + \"\\n\")\nprint(json.dumps(result, indent=2))\n",
+  "results": {
+    "rows": 6,
+    "class_counts": {
+      "neg": 4,
+      "pos": 2
+    },
+    "missing_cells": 2,
+    "duplicate_feature_groups": 1,
+    "conflicting_duplicate_groups": 1,
+    "conflicting_positions_and_labels": [
+      [
+        [
+          0,
+          "neg"
+        ],
+        [
+          1,
+          "pos"
+        ]
+      ]
+    ]
+  },
+  "decision": "Keep conflicting identical predictors in one group without dropping either row."
+}

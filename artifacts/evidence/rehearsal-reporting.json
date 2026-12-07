@@ -1,0 +1,39 @@
+{
+  "agent": "/root/reporting",
+  "record_type": "specialist-created rehearsal evidence",
+  "scope": "synthetic only",
+  "instruction_sha256": {
+    "workflow/roles/reporting.md": "ac3fdff647168ce9d3c562dc82690411d02d2c2cf8d348bd98c94f96d5998fb5",
+    "skills/scania-reporting/SKILL.md": "1bb7e28a99aa0c2757b4b95b84c6b55f3c83b3dd9e2816dda101f75e184661fc"
+  },
+  "command": ".venv/bin/python reading the recorded Python source on stdin",
+  "actual_code": "import hashlib\nimport json\nimport os\nimport tempfile\nfrom base64 import b64decode\nfrom pathlib import Path\n\nimport nbformat as nbf\nfrom IPython.core.interactiveshell import InteractiveShell\nfrom IPython.utils.capture import capture_output\nfrom traitlets.config import Config\n\nroot = Path.cwd()\nrole = Path(\"workflow/roles/reporting.md\")\nskill = Path(\"skills/scania-reporting/SKILL.md\")\nrecorded = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in (role, skill)}\n\nwith tempfile.TemporaryDirectory(prefix=\"scania-nb-\") as tmp:\n    os.environ[\"MPLCONFIGDIR\"] = tmp\n    os.environ[\"IPYTHONDIR\"] = tmp\n    os.environ[\"MPLBACKEND\"] = \"Agg\"\n    os.chdir(tmp)\n    shell = InteractiveShell.instance(config=Config({\"HistoryManager\": {\"enabled\": False}}))\n    sources = [\"\"\"# [1]\nfrom IPython.display import Markdown, Image, display\nactual, predicted = [0, 0, 0, 1, 1, 1], [0, 1, 0, 1, 1, 0]\nkeys = {\"TN\": (0, 0), \"FP\": (0, 1), \"FN\": (1, 0), \"TP\": (1, 1)}\ncounts = {name: list(zip(actual, predicted)).count(pair) for name, pair in keys.items()}\ndisplay(Markdown(\"\\n\".join(f\"| {name} | {value} |\" for name, value in counts.items())))\"\"\".replace('\"\\n\"', '\"\\\\n\"'), \"\"\"# [2]\nfrom struct import pack\nfrom zlib import compress, crc32\nfrom IPython.display import Image, display\nwidth, height = 80, 40\npixels = bytearray()\nfor row in range(height):\n    pixels.append(0)\n    for col in range(width):\n        bar = col // 20\n        visible = 3 <= col % 20 < 17 and height - row <= 12 * list(counts.values())[bar]\n        pixels.extend((40, 106, 121) if visible else (245, 245, 245))\ndef chunk(kind, data):\n    return pack(\">I\", len(data)) + kind + data + pack(\">I\", crc32(kind + data))\npng = bytes.fromhex(\"89504e470d0a1a0a\") + chunk(b\"IHDR\", pack(\">IIBBBBB\", width, height, 8, 2, 0, 0, 0)) + chunk(b\"IDAT\", compress(pixels)) + chunk(b\"IEND\", b\"\")\ndisplay(Image(data=png))\"\"\"]\n    cells = [nbf.v4.new_markdown_cell(\"# Reporting rehearsal\\nSynthetic fixture only.\")]\n    for number, source in enumerate(sources, 1):\n        with capture_output() as captured:\n            ran = shell.run_cell(source, store_history=True)\n        if not ran.success:\n            raise RuntimeError(captured.stdout + captured.stderr) from (ran.error_before_exec or ran.error_in_exec)\n        outputs = [nbf.v4.new_output(\"display_data\", data=item.data, metadata=item.metadata) for item in captured.outputs]\n        cells.append(nbf.v4.new_code_cell(source, execution_count=number, outputs=outputs))\n    dest = Path(\"rehearsal.ipynb\")\n    nbf.write(nbf.v4.new_notebook(cells=cells), dest)\n    saved = nbf.read(dest, as_version=4)\n    nbf.validate(saved)\n    code = saved.cells[1:]\n    assert all(cell.source.splitlines()[0] == f\"# [{i}]\" and cell.execution_count == i for i, cell in enumerate(code, 1))\n    markdown = code[0].outputs[0].data[\"text/markdown\"]\n    png = b64decode(code[1].outputs[0].data[\"image/png\"])\n    expected = {\"TN\": 2, \"FP\": 1, \"FN\": 1, \"TP\": 2}\n    assert all(f\"| {name} | {value} |\" in markdown for name, value in expected.items()), markdown\n    assert png.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\") and png[12:16] == b\"IHDR\"\n    results = {\"confusion\": expected, \"execution_counts\": [cell.execution_count for cell in code],\n               \"code_headers\": [cell.source.splitlines()[0] for cell in code],\n               \"embedded_mime_types\": [\"text/markdown\", \"image/png\"], \"png_bytes\": len(png),\n               \"png_sha256\": hashlib.sha256(png).hexdigest(), \"embedded_markdown\": markdown}\n\n    os.chdir(root)\n\nevidence = {\"agent\": \"/root/reporting\", \"record_type\": \"specialist-created rehearsal evidence\", \"scope\": \"synthetic only\",\n            \"instruction_sha256\": recorded, \"command\": \".venv/bin/python reading the recorded Python source on stdin\",\n            \"actual_code\": os.environ[\"SCANIA_REPORTING_SOURCE\"], \"result\": results, \"exit_code\": 0, \"decision\": \"pass\",\n            \"execution_method\": \"fresh Python process using IPython InteractiveShell with in-process rich output capture\",\n            \"correction\": \"The initial TCP and IPC Jupyter kernel attempts could not bind local sockets. The clean in-process retry disabled disk history and restored the original directory before temporary-directory cleanup.\",\n            \"official_data_read\": False}\n(root / \"artifacts/evidence/rehearsal-reporting.json\").write_text(json.dumps(evidence, indent=2) + \"\\n\")\nprint(json.dumps(results, indent=2))\n",
+  "result": {
+    "confusion": {
+      "TN": 2,
+      "FP": 1,
+      "FN": 1,
+      "TP": 2
+    },
+    "execution_counts": [
+      1,
+      2
+    ],
+    "code_headers": [
+      "# [1]",
+      "# [2]"
+    ],
+    "embedded_mime_types": [
+      "text/markdown",
+      "image/png"
+    ],
+    "png_bytes": 156,
+    "png_sha256": "491f4fd50f53ed9eed4881a152ffed955f6591d95a0e73dced6050a44617251c",
+    "embedded_markdown": "| TN | 2 |\n| FP | 1 |\n| FN | 1 |\n| TP | 2 |"
+  },
+  "exit_code": 0,
+  "decision": "pass",
+  "execution_method": "fresh Python process using IPython InteractiveShell with in-process rich output capture",
+  "correction": "The initial TCP and IPC Jupyter kernel attempts could not bind local sockets. The clean in-process retry disabled disk history and restored the original directory before temporary-directory cleanup.",
+  "official_data_read": false
+}

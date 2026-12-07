@@ -1,0 +1,42 @@
+{
+  "record_type": "specialist-authored task evidence from executed synthetic checks",
+  "native_agent_task": "/root/review",
+  "scope": "synthetic positional IDs only",
+  "inputs_read": {
+    "workflow/roles/reviewer.md": "b52738c894e43475b5fb007cfffa1a12b6bef4fb8ee63ed1951447eea786ead0",
+    "skills/scania-independent-review/SKILL.md": "5286c86bc19d61fbafeb8b9f9b3c85a5d098f549cb3491c46c852fa4e845333c"
+  },
+  "skill_application": "Use a controlled invalid case and document the successful recheck separately.",
+  "checks": [
+    {
+      "name": "negative_overlap",
+      "argv": [
+        ".venv/bin/python",
+        "-c",
+        "import sys\n\nfit_indices = {10, 20, 30}\nvalidation_indices = set(map(int, sys.argv[1:]))\noverlap = sorted(fit_indices & validation_indices)\nif overlap:\n    print(f\"REJECT: overlapping indices {overlap}\")\n    raise SystemExit(1)\nprint(\"PASS: fitting and validation indices are disjoint\")\n",
+        "30",
+        "40"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "stdout": "REJECT: overlapping indices [30]\n",
+      "stderr": ""
+    },
+    {
+      "name": "corrected_disjoint",
+      "argv": [
+        ".venv/bin/python",
+        "-c",
+        "import sys\n\nfit_indices = {10, 20, 30}\nvalidation_indices = set(map(int, sys.argv[1:]))\noverlap = sorted(fit_indices & validation_indices)\nif overlap:\n    print(f\"REJECT: overlapping indices {overlap}\")\n    raise SystemExit(1)\nprint(\"PASS: fitting and validation indices are disjoint\")\n",
+        "40",
+        "50"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "stdout": "PASS: fitting and validation indices are disjoint\n",
+      "stderr": ""
+    }
+  ],
+  "decision": "pass",
+  "finding": "The overlap guard rejected the invalid fixture and accepted the corrected disjoint fixture."
+}

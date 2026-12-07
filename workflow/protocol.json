@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "source": "UCI APS Failure at Scania Trucks",
+  "training_sha256": "bb484302e3a3a1c8ef5e1f0129c4dc7cbd58f350867f95b575461ca21ab6b9da",
+  "seed": 255,
+  "validation_fraction": 0.2,
+  "cv_folds": 5,
+  "maximum_split_seed_pairs": 8,
+  "split_seed_policy": "Try base seed 255 for the outer split and 256 for inner folds. If none passes group isolation, complete coverage and prevalence checks, advance each seed by two, up to eight pairs total. Use only labels and predictor equality for this decision.",
+  "grouped_split_policy": "When predictors repeat, use StratifiedGroupKFold with shuffle disabled after seeded relabeling of fingerprint groups. This preserves group-to-class associations and randomizes tie order.",
+  "maximum_absolute_positive_prevalence_delta": 0.003,
+  "positive_label": "pos",
+  "negative_label": "neg",
+  "false_positive_cost": 10,
+  "false_negative_cost": 500,
+  "primary_selection": "Minimum total cost on the fixed development validation partition after deterministic threshold tuning",
+  "threshold_rule": "Predict pos when score >= threshold. Sweep every distinct validation score and both constant decisions. On equal cost prefer fewer FN, then higher threshold. Encode constant endpoints with a string.",
+  "model_tie_order": ["all_negative", "all_positive", "logistic_balanced", "logistic_indicators", "hist_unweighted", "hist_balanced"],
+  "candidates": {
+    "all_negative": {"strategy": "constant", "constant": 0},
+    "all_positive": {"strategy": "constant", "constant": 1},
+    "logistic_balanced": {"class_weight": "balanced", "C": 1.0, "max_iter": 600, "add_indicator": false},
+    "logistic_indicators": {"class_weight": "balanced", "C": 1.0, "max_iter": 600, "add_indicator": true},
+    "hist_unweighted": {"class_weight": null, "max_iter": 120, "max_leaf_nodes": 15, "learning_rate": 0.1, "early_stopping": false},
+    "hist_balanced": {"class_weight": "balanced", "max_iter": 120, "max_leaf_nodes": 15, "learning_rate": 0.1, "early_stopping": false}
+  },
+  "fit_policy": "Fit a fresh Pipeline separately on each CV training fold and each candidate on the fixed fitting partition. No resampling and no refit after validation. Fixed 0.5 decisions for CV diagnostics; no CV metric drives model selection.",
+  "final_policy": "Before opening test records, verify approved release, artifact hashes and independent review. Evaluate the already-fitted selected model, the two constant baselines and the original logistic_balanced benchmark in one run. Deduplicate repeated IDs."
+}

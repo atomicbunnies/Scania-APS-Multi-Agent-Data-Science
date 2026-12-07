@@ -1,0 +1,15 @@
+{
+  "record_kind": "specialist-authored summary of an executed tool call",
+  "agent_path": "/root/modeling",
+  "scope": "synthetic fixtures only",
+  "interpreter": ".venv/bin/python",
+  "exit_code": 0,
+  "stdout": "Synthetic smoke passed: 1,296 threshold comparisons, six full-pipeline fits, six reload checks, six rejected fit scopes.",
+  "checks": [
+    "Compared every threshold sweep against brute-force costs for 16 binary label vectors and 81 score vectors.",
+    "Fitted every preregistered pipeline on 30 synthetic rows with a missing feature and predicted on 10 disjoint synthetic rows.",
+    "Compared all probabilities with the corresponding joblib-reloaded model.",
+    "Attempted a cross-partition fit for each model and verified that FitScope raised ValueError."
+  ],
+  "runtime_note": "The host restricted joblib's physical-core query. The command still succeeded with its two-thread threadpool limit."
+}

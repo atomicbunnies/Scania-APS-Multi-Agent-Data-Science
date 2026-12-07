@@ -1,0 +1,183 @@
+{
+  "decision": "pass",
+  "outer_partitions": {
+    "fit": {
+      "rows": 48000,
+      "positive": 800,
+      "negative": 47200,
+      "positive_prevalence": 0.016666666666666666,
+      "delta_from_parent": 0.0
+    },
+    "validation": {
+      "rows": 12000,
+      "positive": 200,
+      "negative": 11800,
+      "positive_prevalence": 0.016666666666666666,
+      "delta_from_parent": 0.0
+    }
+  },
+  "fit_and_validation_coverage": 60000,
+  "cv_folds_verified": 5,
+  "verified_cost": {
+    "all_negative": 100000,
+    "all_positive": 118000,
+    "logistic_balanced": 14640,
+    "logistic_indicators": 14880,
+    "hist_unweighted": 7890,
+    "hist_balanced": 7160
+  },
+  "selected_model": "hist_balanced",
+  "selected_threshold": 0.08521845204385863,
+  "verified_estimator_warnings": {
+    "all_negative": [],
+    "all_positive": [],
+    "logistic_balanced": [
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul"
+    ],
+    "logistic_indicators": [
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul",
+      "divide by zero encountered in matmul",
+      "overflow encountered in matmul",
+      "invalid value encountered in matmul"
+    ],
+    "hist_unweighted": [
+      "Could not find the number of physical cores for the following reason:\ninvalid literal for int() with base 10: ''\nReturning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use."
+    ],
+    "hist_balanced": []
+  },
+  "estimator_prediction_replay_warnings": {
+    "all_negative": [],
+    "all_positive": [],
+    "logistic_balanced": [
+      {
+        "category": "RuntimeWarning",
+        "message": "divide by zero encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "overflow encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "invalid value encountered in matmul"
+      }
+    ],
+    "logistic_indicators": [
+      {
+        "category": "RuntimeWarning",
+        "message": "divide by zero encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "overflow encountered in matmul"
+      },
+      {
+        "category": "RuntimeWarning",
+        "message": "invalid value encountered in matmul"
+      }
+    ],
+    "hist_unweighted": [
+      {
+        "category": "UserWarning",
+        "message": "Could not find the number of physical cores for the following reason:\ninvalid literal for int() with base 10: ''\nReturning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use."
+      }
+    ],
+    "hist_balanced": []
+  },
+  "independent_logistic_score_matches": {
+    "logistic_balanced": true,
+    "logistic_indicators": true
+  },
+  "independent_logistic_score_max_absolute_differences": {
+    "logistic_balanced": 3.6637359812630166e-15,
+    "logistic_indicators": 7.993605777301127e-15
+  },
+  "cv_metrics_reconciled_to_saved_scores": true,
+  "findings": [
+    "Reconstructed outer and CV confusion and ranking metrics for every candidate from saved scores.",
+    "Independently reproduced each threshold minimum with all ROC decision boundaries.",
+    "Reproduced the validation scores using the locally retained pipeline snapshots.",
+    "Recomputed both logistic validation score arrays from finite fitted coefficients and transformed features with einsum and expit.",
+    "Matched all fold and outer scope hashes; independently checked stratification and duplicate isolation.",
+    "Verified the modeling and data audit hooks recorded only the expected training input."
+  ],
+  "limits": [
+    "The Python audit hook records in-process opens. Broader agent access is controlled by the task instructions.",
+    "Anonymized counters provide no reliable entity ID or timestamp, so broader independence is unverified.",
+    "The selected development validation estimates share data with model and threshold selection."
+  ],
+  "evidence_sha256": {
+    "audit.json": "2946d7238deefca42b2405426fbe1a6dbe4f736b09f57e7ac0ac7b17670d994a",
+    "development.json": "caebe61a49febdf19d38decfc7da3370bd069e750ae15af72715efdb61780722",
+    "protocol.json": "efc98133188b90a4580e32ccfeff03ff12f954db18bb7089f4c5459834b3ec34",
+    "split_manifest": "3e426a492bef5cf012f14b367c0969ac02c74aee2e4c20df6c3c064eb3301eea",
+    "model_predictions": "4e9bc0a66eca9051cc1d50c8c801db773cdc3acf2105c3f32bd377ff54933d4e"
+  }
+}

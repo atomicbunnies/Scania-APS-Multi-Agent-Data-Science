@@ -1,0 +1,75 @@
+{
+  "record_type": "specialist-authored execution record",
+  "specialist": "/root/data",
+  "stage": "official training data audit and fit-only EDA",
+  "attempt": 2,
+  "started_at_utc": "2026-12-07T03:28:26.843892+00:00",
+  "command": ".venv/bin/python -m src.guard src.data",
+  "exit_code": 0,
+  "stdout": "Verified 60,000 official training rows and 170 predictors.\n0 duplicate predictor groups. StratifiedKFold split checks passed.\nFitting rows: 48,000. Validation rows: 12,000.\n",
+  "stderr": "\nFontconfig error: No writable cache directories\n\t/opt/homebrew/var/cache/fontconfig\n\t<user-home>/.cache/fontconfig\n\t<user-home>/.fontconfig\n\nFontconfig error: No writable cache directories\n\t/opt/homebrew/var/cache/fontconfig\n\t<user-home>/.cache/fontconfig\n\t<user-home>/.fontconfig\n\nFontconfig error: No writable cache directories\n\t/opt/homebrew/var/cache/fontconfig\n\t<user-home>/.cache/fontconfig\n\t<user-home>/.fontconfig\n\nFontconfig error: No writable cache directories\n\t/opt/homebrew/var/cache/fontconfig\n\t<user-home>/.cache/fontconfig\n\t<user-home>/.fontconfig\n\nFontconfig error: No writable cache directories\n\t/opt/homebrew/var/cache/fontconfig\n\t<user-home>/.cache/fontconfig\n\t<user-home>/.fontconfig\nMatplotlib is building the font cache; this may take a moment.\n",
+  "resources": {
+    "wall_seconds": 24.588,
+    "largest_child_peak_rss_bytes_darwin": 413171712
+  },
+  "instructions_read": {
+    "workflow/roles/data.md": "ef37acf0a517502bd184ae03399ba963f2b9080dab52634b1b02ec35e7a24a1a",
+    "skills/scania-data-audit/SKILL.md": "ebe9e606d58e70d785435cc1e9934cba129e008e6ed6e870a8cd2fb13bb1cd9e"
+  },
+  "protocol_sha256": "efc98133188b90a4580e32ccfeff03ff12f954db18bb7089f4c5459834b3ec34",
+  "implementation_sha256": "8a7c725ac891926b10e6591bc679e0b7bf905400e433beca7b8dfc9465fad1a7",
+  "regression_recheck": {
+    "command": ".venv/bin/python -m unittest discover -s tests -p test_data_audit.py -v",
+    "exit_code": 0,
+    "stderr": "test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance (test_data_audit.DataAuditTests.test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance) ... ok\ntest_group_concentrating_all_positives_is_rejected (test_data_audit.DataAuditTests.test_group_concentrating_all_positives_is_rejected) ... ok\ntest_overlapping_split_is_rejected (test_data_audit.DataAuditTests.test_overlapping_split_is_rejected) ... ok\ntest_parser_accepts_lowercase_na_and_preserves_position (test_data_audit.DataAuditTests.test_parser_accepts_lowercase_na_and_preserves_position) ... ok\ntest_parser_preserves_short_official_header_suffixes (test_data_audit.DataAuditTests.test_parser_preserves_short_official_header_suffixes) ... ok\ntest_parser_rejects_unexpected_missing_token (test_data_audit.DataAuditTests.test_parser_rejects_unexpected_missing_token) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.833s\n\nOK\n"
+  },
+  "failed_prior_attempt": "artifacts/evidence/stage-data-attempt-1.json",
+  "checks": {
+    "training_identity_verified": true,
+    "zero_unapproved_raw_input_opens": true,
+    "target_absent_from_feature_schema": true,
+    "split_manifest_matches": true,
+    "eda_png_present": true,
+    "zero_row_overlap": true,
+    "zero_fingerprint_overlap": true,
+    "each_partition_has_both_classes": true,
+    "class_proportion_within_tolerance": true,
+    "all_rows_preserved": true,
+    "every_fit_row_validated_once_in_cv": true
+  },
+  "artifacts": {
+    "artifacts/audit.json": "2946d7238deefca42b2405426fbe1a6dbe4f736b09f57e7ac0ac7b17670d994a",
+    "artifacts/evidence/access-data.json": "7099229dc6010f0bba2c4c5629cb7821c3f4b4716635bfa01eff7374c02b42d2",
+    "artifacts/private/splits.npz": "3e426a492bef5cf012f14b367c0969ac02c74aee2e4c20df6c3c064eb3301eea",
+    "artifacts/eda.png": "f2168f30757a2e15527ae07854b21ce21ddf8f45260581c50a8778fe19e82041"
+  },
+  "decision": "Pass the data-stage gate",
+  "skill_influence": "Validate input and schema before use, preserve every record, check predictor fingerprints across partitions, and generate model-informing plots only on the fitting split.",
+  "partition": {
+    "fit": {
+      "rows": 48000,
+      "positive": 800,
+      "negative": 47200,
+      "positive_prevalence": 0.016666666666666666,
+      "delta_from_parent": 0.0
+    },
+    "validation": {
+      "rows": 12000,
+      "positive": 200,
+      "negative": 11800,
+      "positive_prevalence": 0.016666666666666666,
+      "delta_from_parent": 0.0
+    }
+  },
+  "quality_summary": {
+    "rows": 60000,
+    "predictors": 170,
+    "class_counts": {
+      "neg": 59000,
+      "pos": 1000
+    },
+    "missing_cells": 850015,
+    "records_with_missing": 59409,
+    "duplicate_predictor_groups": 0
+  }
+}

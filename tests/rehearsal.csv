@@ -1,0 +1,7 @@
+class,sensor_a,sensor_b
+neg,1,na
+pos,1,na
+neg,2,3
+neg,4,5
+pos,9,6
+neg,10,7

@@ -1,0 +1,44 @@
+{
+  "record_type": "specialist-authored evidence from executed reporting commands",
+  "native_agent_task": "/root/reporting",
+  "stage": "development reporting and notebook reproducibility",
+  "completed_at_utc": "2026-12-07T03:31:41.115501+00:00",
+  "exit_code": 0,
+  "argv": [
+    ".venv/bin/python",
+    "-c",
+    "import contextlib\nimport io\nimport json\nimport runpy\nimport sys\nfrom pathlib import Path\n\nfrom src.guard import RawInputGuard\n\nguard = RawInputGuard(Path(\"data/raw\"), \"[no authorized raw artifact]\")\nsys.addaudithook(guard)\ncaptured = io.StringIO()\nwith contextlib.redirect_stdout(captured):\n    runpy.run_path(\"scripts/build_notebook.py\", run_name=\"__main__\")\nassert not guard.observed and not guard.denied, (guard.observed, guard.denied)\nresult = json.loads(captured.getvalue())\nresult[\"raw_access\"] = {\"observed_opens\": sorted(guard.observed), \"denied_opens\": sorted(guard.denied),\n                        \"scope\": \"Python open audit events within the reporting process\"}\nprint(json.dumps(result, indent=2))\n"
+  ],
+  "stdout": "{\n  \"code_cells\": 7,\n  \"html_tables\": 8,\n  \"embedded_png_sha256\": [\n    \"f2168f30757a2e15527ae07854b21ce21ddf8f45260581c50a8778fe19e82041\",\n    \"7d998c6d2779e88004cfd4bf95b4a18840e8accf1cf9d3059408adb9c9d13ca9\"\n  ],\n  \"notebook_sha256\": \"e9028d143d41c0643e1b5bef9424fc239ba3741910db1524dd4d106ef0bfa85c\",\n  \"wall_seconds\": 0.431,\n  \"raw_access\": {\n    \"observed_opens\": [],\n    \"denied_opens\": [],\n    \"scope\": \"Python open audit events within the reporting process\"\n  }\n}\n",
+  "stderr": "",
+  "inputs_and_instructions_sha256": {
+    "workflow/roles/reporting.md": "ac3fdff647168ce9d3c562dc82690411d02d2c2cf8d348bd98c94f96d5998fb5",
+    "skills/scania-reporting/SKILL.md": "1bb7e28a99aa0c2757b4b95b84c6b55f3c83b3dd9e2816dda101f75e184661fc",
+    "scripts/build_notebook.py": "5723d790c26b47230c950a155992bcd41f0a08f587de54b3babd733f8cf41240",
+    "artifacts/audit.json": "2946d7238deefca42b2405426fbe1a6dbe4f736b09f57e7ac0ac7b17670d994a",
+    "artifacts/development.json": "caebe61a49febdf19d38decfc7da3370bd069e750ae15af72715efdb61780722",
+    "artifacts/evidence/stage-review.json": "a4ffd8e06a47aa7b797d2f3acec45493b5981aee5697c5e6bef3d082322168f7",
+    "artifacts/evidence/verification.json": "08ebbfbe8a37b8a0a670c7654d10a3c3f47cb718c87bc1bf153be876a2150bd0",
+    "artifacts/final-lock.json": "ee6ec7fb1e002b6cd97ba8ff9f9eca75edbad1661d7514d71ecda9c89c4e3377"
+  },
+  "verified_outputs": {
+    "code_cells": 7,
+    "html_tables": 8,
+    "embedded_png_sha256": [
+      "f2168f30757a2e15527ae07854b21ce21ddf8f45260581c50a8778fe19e82041",
+      "7d998c6d2779e88004cfd4bf95b4a18840e8accf1cf9d3059408adb9c9d13ca9"
+    ],
+    "notebook_sha256": "e9028d143d41c0643e1b5bef9424fc239ba3741910db1524dd4d106ef0bfa85c",
+    "wall_seconds": 0.431,
+    "raw_access": {
+      "observed_opens": [],
+      "denied_opens": [],
+      "scope": "Python open audit events within the reporting process"
+    },
+    "numbered_cells_all_executed_and_outputs_saved": true,
+    "executive_summary_reconciles_to_development_metrics": true,
+    "official_evaluation_status": "pending explicit user authorization"
+  },
+  "execution_method": "Fresh local IPython process and in-process rich-output capture",
+  "decision": "pass"
+}

@@ -1,0 +1,96 @@
+{
+  "record_type": "independent specialist-authored stage critique",
+  "specialist": "/root/review",
+  "decision": "pass",
+  "scope": "data-stage source, aggregate records, and synthetic tests",
+  "files_reviewed_sha256": {
+    "src/data.py": "8a7c725ac891926b10e6591bc679e0b7bf905400e433beca7b8dfc9465fad1a7",
+    "src/guard.py": "5c026440cbb574d6000555c0db4037a1dde1cd4dfc9b23a17dd6c41c7e85fd0c",
+    "workflow/protocol.json": "efc98133188b90a4580e32ccfeff03ff12f954db18bb7089f4c5459834b3ec34",
+    "workflow/roles/reviewer.md": "b52738c894e43475b5fb007cfffa1a12b6bef4fb8ee63ed1951447eea786ead0",
+    "skills/scania-independent-review/SKILL.md": "5286c86bc19d61fbafeb8b9f9b3c85a5d098f549cb3491c46c852fa4e845333c",
+    "tests/test_data_audit.py": "e9adf348dfaec98695d644fcd75d92a0a2568a95c1a06bbecf9f3d1fb6fc48fd",
+    "tests/test_development_guard.py": "294e80fc82902907ce15958d2cdff552034aab3075eb88a122730351c727f378",
+    "artifacts/audit.json": "2946d7238deefca42b2405426fbe1a6dbe4f736b09f57e7ac0ac7b17670d994a",
+    "artifacts/eda.png": "f2168f30757a2e15527ae07854b21ce21ddf8f45260581c50a8778fe19e82041",
+    "artifacts/evidence/stage-data.json": "97d75833f5a3e189fe7e2ab14496197b33281385f698c4611e9f696a10859234",
+    "artifacts/evidence/access-data.json": "7099229dc6010f0bba2c4c5629cb7821c3f4b4716635bfa01eff7374c02b42d2",
+    "artifacts/evidence/stage-data-attempt-1.json": "39cb2eb2167d45f12dfe7ba51bfef2b3e9c66c7c76f2b9c58714a943de323909",
+    "artifacts/evidence/access-data-attempt-1.json": "f3539cbbbfe2e140efb449855c3cda1bd194bf309885d90334177c3d1582793c",
+    "artifacts/evidence/data-split-correction.json": "9c18eadf92837961ef9d4fda2d435b72315459e48359edd4e4031c19a7d8f3f8"
+  },
+  "observed_checks": [
+    {
+      "check": "artifact hashes",
+      "passed": true,
+      "observed": "aggregate artifacts, plot, and source digests matched"
+    },
+    {
+      "check": "input identity and guard",
+      "passed": true,
+      "observed": "both access records identify only the official training CSV, with no denied inputs"
+    },
+    {
+      "check": "audit arithmetic and schema",
+      "passed": true,
+      "observed": "60,000 rows and 170 predictors, no target or excluded records; fit-only EDA"
+    },
+    {
+      "check": "stratification aggregates",
+      "passed": true,
+      "observed": "48,000 fitting and 12,000 validation; all outer and inner partitions match 1/60 positive prevalence"
+    },
+    {
+      "check": "correction and successful rerun",
+      "passed": true,
+      "observed": "short APS suffixes exposed an overstrict pattern; schema correction and regression passed; grouped synthetic correction passed"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_data_audit.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance (test_data_audit.DataAuditTests.test_conflicting_duplicate_stays_in_one_split_with_prevalence_tolerance) ... ok\ntest_group_concentrating_all_positives_is_rejected (test_data_audit.DataAuditTests.test_group_concentrating_all_positives_is_rejected) ... ok\ntest_overlapping_split_is_rejected (test_data_audit.DataAuditTests.test_overlapping_split_is_rejected) ... ok\ntest_parser_accepts_lowercase_na_and_preserves_position (test_data_audit.DataAuditTests.test_parser_accepts_lowercase_na_and_preserves_position) ... ok\ntest_parser_preserves_short_official_header_suffixes (test_data_audit.DataAuditTests.test_parser_preserves_short_official_header_suffixes) ... ok\ntest_parser_rejects_unexpected_missing_token (test_data_audit.DataAuditTests.test_parser_rejects_unexpected_missing_token) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.852s\n\nOK\n"
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_development_guard.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_allows_one_input_and_denies_other_reads_and_writes (test_development_guard.DevelopmentGuardTests.test_allows_one_input_and_denies_other_reads_and_writes) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.065s\n\nOK\n"
+    }
+  ],
+  "findings": [
+    "The data source validates the digest before parsing labels and predictors, and selects only the training CSV path.",
+    "The parser preserves original unique headers, positional rows, and the documented lowercase missing token.",
+    "Source inspection confirms the missingness chart uses the fitting rows; full-training aggregates are limited to input and split auditing.",
+    "The accepted audit reports zero exact predictor duplicates. Synthetic tests exercised group overlap and concentrated-positive rejection.",
+    "The first data execution stopped at the overly narrow name pattern. The broadened shape and uniqueness checks and explicit short-suffix test preserve the real schema."
+  ],
+  "limits": [
+    "Exact record-level split membership and feature equality were not independently recalculated in this aggregate-only stage review.",
+    "The access guard observes Python open events inside its invocation. It does not constrain commands outside that Python process.",
+    "The source lacks documented truck IDs and timestamps. Equal-predictor checks do not establish broader entity or temporal independence.",
+    "Class-conditional missingness is descriptive evidence without a documented collection mechanism."
+  ]
+}
