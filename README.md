@@ -17,7 +17,7 @@ On the 12,000-row development validation split, class-weighted histogram gradien
 - [Scania_APS.ipynb](Scania_APS.ipynb) is the presentation. Open the saved notebook in Colab with its outputs. The headings distinguish displayed source, synthetic demonstrations executed in the notebook, and results retained from the original development run.
 - [Environment and replay instructions](DEPENDENCIES.md) cover obtaining and verifying the standalone training CSV, installing dependencies, recreating fitted models locally, and rebuilding the notebook from public artifacts.
 - [Agent workflow](workflow/RUNBOOK.md) gives the native Codex role handoffs, the training-only commands, and the official release protocol. The [skills](skills/) and [role prompts](workflow/roles/) are included.
-- [Pre-release quality review](workflow/PRE_RELEASE_REVIEW.md) maps the deliverables to the assignment. The [coordination record](artifacts/evidence/coordination.md) links to specialist-authored execution evidence. The [independent review](artifacts/evidence/stage-review.json) records the checks, warnings, and limitations.
+- [Pre-release quality review](workflow/PRE_RELEASE_REVIEW.md) explains the leakage controls, how the reviewer reconciled every preregistered candidate, and how the validation threshold was kept separate from the official hold-out. The [coordination record](artifacts/evidence/coordination.md) links to specialist-authored execution evidence. [Independent review](artifacts/evidence/stage-review.json)
 
 ## Sources and attribution
 

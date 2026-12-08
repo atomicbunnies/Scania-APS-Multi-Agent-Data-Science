@@ -136,29 +136,38 @@ def make_notebook():
     for role, (skill, handoff) in roles.items():
         body = (Path("skills") / skill / "SKILL.md").read_text().split("---", 2)[2].strip()
         instruction = body.split(". ", 1)[0].rstrip(".") + "."
-        record = read_json(evidence / f"stage-{role}.json")
-        decision = read_json(evidence / f"rehearsal-{role}.json")["decision"]
-        assert decision and record.get("exit_code", 0) == 0
+        filename = f"stage-{role}.json"
+        record = read_json(evidence / filename)
+        exits = ([command["exit_code"] for command in record["commands"]]
+                 if role == "review" else [record["exit_code"]])
+        assert exits and all(exit_code == 0 for exit_code in exits)
         display(Markdown(f"**{role.title()} · `{skill}`**  "
-                         f"\n> {instruction}\n\nRecorded handoff · {handoff}."))
+                         f"\n> {instruction}\n\nRecorded handoff · {handoff}. "
+                         f"Successful command exits: {exits}. Record: `{filename}`."))
     """)
 
     narrative("""
     ## Training data provenance and parsing
 
-    The next output displays the real loader and the lines where the parser handles missing tokens. The published audit below gives the actual dataset inspection results. These presentation cells use published evidence and synthetic inputs.
+    The cell displays the real loader and runs the parser on two invented records with the project schema. The published audit below gives the actual training-data inspection results.
     """)
-    code("""
+    code(r"""
     from src.data import load_training, parse_aps_csv
 
     show_source(load_training, stop="    if labels.value_counts")
     show_source(parse_aps_csv, start="                    if token == ", stop="                features[rows")
-    print(f"Verified training shape: {audit['official_training']['rows']:,} records, "
-          f"{len(audit['features'])} predictors plus the class column.")
+    header = ["class", *audit["features"]]
+    examples = [header, ["neg", "na", *(["0"] * (len(header) - 2))],
+                ["pos", "4", *(["0"] * (len(header) - 2))]]
+    fixture = "\n" * audit["provenance"]["preamble_lines"] + "\n".join(",".join(row) for row in examples)
+    synthetic_x, synthetic_y, _ = parse_aps_csv(fixture.encode("ascii"), expected_rows=2)
+    assert synthetic_y.tolist() == [0, 1] and "class" not in synthetic_x
+    assert pd.isna(synthetic_x.iat[0, 0]) and synthetic_x.iat[1, 0] == 4
+    print("Executed synthetic parser: labels [0, 1], lowercase na → missing, target kept out of predictors.")
     """)
 
     narrative("""
-    ## Data provenance and split design
+    ## Training data quality
 
     The UCI CSV has a copyright preamble and an anonymized predictor schema. The audit verified the training SHA-256, parsed the lowercase `na` token as missing, and excluded the class column from model inputs. `pos` is encoded as 1. The split keeps identical predictor fingerprints together and retains each record, including any conflicting labels. The source cannot establish truck-level or temporal independence.
 
@@ -365,48 +374,50 @@ def make_notebook():
     assert verification["fit_and_validation_coverage"] == training["rows"]
     assert verification["cv_metrics_reconciled_to_saved_scores"]
     assert all(audit["split"]["checks"].values())
-    assert verification["verified_cost"][selected] == chosen["cost"]
+    reported_costs = {name: candidate["tuned"]["cost"] for name, candidate in candidates.items()}
+    assert set(names) == set(reported_costs) == set(protocol["candidates"])
+    assert verification["verified_cost"] == reported_costs
+    assert verification["selected_threshold"] == lock["selected_threshold"] == candidates[selected]["threshold"]
+    for candidate in candidates.values():
+        result = candidate["tuned"]
+        assert result["cost"] == 10 * result["fp"] + 500 * result["fn"]
+    fold_count = len(names) * verification["cv_folds_verified"]
     display(pd.DataFrame([
         ("Guarded data opens", "Training CSV only in three stages", "Keep official test data out of development"),
         ("Split coverage and overlap", f"{training['rows']:,} rows, disjoint IDs and fingerprints", "Prevent row or duplicate reuse across partitions"),
         ("Class proportions", "1.67% APS in both outer partitions", "Keep rare faults represented"),
         ("Pipeline scope and target", "Fit-scope hashes and predictor schema verified", "Keep validation rows and the label out of fitting inputs"),
-        ("Metric reconciliation", "Six policies and 30 candidate-fold score sets", "Tie the reported costs to saved predictions"),
+        ("Resampling", "Original fitting rows and approved pipeline steps verified", "Use class weights without duplicating or moving records"),
+        ("Threshold selection", "Validation minima reproduced, winning threshold matches lock", "Reserve independent assessment for the official hold-out"),
+        ("Metric reconciliation", f"{fold_count} candidate-fold score sets reconciled", "Tie confusion counts and cost to saved predictions"),
+        ("Candidate coverage", f"All {len(names)} preregistered policies reported and reconciled", "Expose poor results as well as the winner"),
         ("Controlled test suite", f"{review['synthetic_tests_passed']} tests passed", "Exercise failure detection on synthetic inputs"),
     ], columns=["Check", "Observed result", "Why it matters"]))
     print(f"Independent decision: {verification['decision']}")
     first_audit = read_json(evidence / "stage-data-attempt-1.json")
     rerun_audit = read_json(evidence / "stage-data.json")
-    print(f"Actual parser correction: {first_audit['diagnosis']['correction']}")
-    print(f"Training audit exit codes: {first_audit['exit_code']} → {rerun_audit['exit_code']}")
-    print(f"Training audit checks passed after correction: {sum(rerun_audit['checks'].values())}")
-    model_execution = read_json(evidence / "stage-modeling.json")
-    warning_lines = sorted({
-        line.strip() for line in model_execution["stderr"].splitlines() if "RuntimeWarning:" in line
-    })
-    if warning_lines:
-        print("Modeling process runtime warnings:")
-        for line in warning_lines:
-            print(f"• {line.split('RuntimeWarning:', 1)[-1].strip()}")
-    for name, records in verification.get("estimator_prediction_replay_warnings", {}).items():
-        messages = sorted({record["message"] for record in records})
-        if messages:
-            print(f"Independent prediction replay warnings for {name}: {', '.join(messages)}")
+    correction = read_json(evidence / "data-split-correction.json")
+    overlap = read_json(evidence / "rehearsal-review.json")["checks"]
+    assert first_audit["exit_code"] != 0 and rerun_audit["exit_code"] == 0
+    assert correction["previous_attempts"][0]["exit_code"] != 0 and correction["recheck"]["exit_code"] == 0
+    assert [attempt["exit_code"] for attempt in overlap] == [1, 0]
+    display(pd.DataFrame([
+        ("Training parser", "Rejected valid short names am_0 and ec_00",
+         f"Kept source names and schema checks. {sum(rerun_audit['checks'].values())} audit checks passed."),
+        ("Synthetic grouped split", "Shuffling missed the class tolerance",
+         "Seeded group relabeling preserved group counts. The synthetic recheck passed."),
+        ("Synthetic overlap", overlap[0]["stdout"].strip(), overlap[1]["stdout"].strip()),
+    ], columns=["Evidence", "Initial result", "Correction or recheck"]))
+
     numerical = read_json(evidence / "model-logistic-numerical-check.json")["outputs"]
+    print("Numerical review: alternate arithmetic checked the logistic matrix-multiplication warnings.")
     for name, result in numerical.items():
         panel_status = "in locked panel" if name in lock["panel"] else "development ablation only"
         difference = result["maximum_absolute_probability_difference"]
         changed = result["threshold_decision_disagreements_using_raw_einsum_rounding"]
         print(f"Alternate scoring for {name} ({panel_status}): maximum score difference "
               f"{difference:.2e}, changed decisions {changed}.")
-    correction = read_json(evidence / "data-split-correction.json")
-    overlap = read_json(evidence / "rehearsal-review.json")["checks"]
-    assert correction["recheck"]["exit_code"] == 0
-    display(Markdown("**Synthetic grouped-split correction.** The original shuffled split missed "
-                     "the prevalence tolerance. Seeded group relabeling kept group counts associated, "
-                     "and the recheck passed. The real training split used ordinary stratification."))
-    print(f"Grouped split recheck exit code: {correction['recheck']['exit_code']}")
-    print(f"Synthetic overlap check: {overlap[0]['stdout'].strip()} → {overlap[1]['stdout'].strip()}")
+    print("These checks used development scores. Official-panel behavior is still unmeasured.")
     """)
 
     narrative("""
@@ -492,7 +503,7 @@ def verify_notebook(path):
             if "text/html" in data and "<table" in data["text/html"]:
                 tables += 1
     eda = hashlib.sha256((ARTIFACTS / "eda.png").read_bytes()).hexdigest()
-    if len(cells) != 15 or len(images) != 4 or images[1] != eda or tables != 8:
+    if len(cells) != 15 or len(images) != 4 or images[1] != eda or tables != 9:
         raise ValueError(f"Unexpected notebook coverage: {len(cells)} code cells, {len(images)} plots, {tables} tables")
     return {"code_cells": len(cells), "html_tables": tables, "embedded_png_sha256": images}
 

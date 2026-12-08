@@ -13,6 +13,12 @@ The Phase 2 development result and its frozen evaluation lock remain the basis o
 | Detailed report and executive summary | The README summarizes the selected development policy. The notebook includes the workflow, skill instructions, actual results, charts, limitations, and a roughly 15-minute presentation path. [Executive summary](../README.md#executive-summary) |
 | Public repository and video | The repository contains the source, executed notebook, curated evidence, reference environment, and replay instructions. Video and final results remain pending. [Repository](https://github.com/atomicbunnies/Scania-APS-Multi-Agent-Data-Science) |
 
+## How the checks constrain model selection
+
+- The approved pipelines fit the original fitting rows in each split. The reviewer checked the ordered steps of the retained pipelines and the recorded fit-scope digests. The weighted candidates address class imbalance without resampling. Feature checks keep the target outside the ordered predictor list.
+- The candidate list, primary cost, and threshold tie rules were recorded in the protocol before the model run. The reviewer reconciled all six candidates and all 30 candidate-fold score sets, including the two constant baselines. Official evaluation remains separate from the validation data used for model and threshold selection.
+- The notebook checks the reported cost for every candidate against both its confusion counts and the independent review totals. It displays the training parser failure and synthetic split failures alongside their successful rechecks. Agent record names and observed command exits identify the historical handoffs. [Protocol](protocol.json) · [Verifier output](../artifacts/evidence/verification.json) · [Execution records](../artifacts/evidence/coordination.md)
+
 ## Numerical warnings and the lock
 
 The observed matrix-multiplication warnings came from the logistic variants. The independent calculation matched their saved development probabilities within eight quadrillionths (`8 × 10⁻¹⁵`). Alternate rounding changed no development decisions for the frozen logistic benchmark. It changed one boundary decision for the missing-indicator variant, which is outside the final panel. The winning boosting pipeline emitted no captured estimator warnings in the development record. This investigation supports keeping the current model and threshold. The warning cause and official-panel behavior have not been evaluated. [Numerical diagnostic](../artifacts/evidence/model-logistic-numerical-check.json) · [Independent review](../artifacts/evidence/stage-review.json)
@@ -21,6 +27,6 @@ The fitted models, per-row data, and raw inputs remain ignored by Git. A clean c
 
 ## Phase 3 verification
 
-The 23 existing tests passed in an isolated copy of the public files. The same copy rebuilt and validated the notebook without raw data or fitted models. The notebook has 15 numbered code cells, eight embedded tables, and four inspected figures. Its displayed cost and threshold agree with the original development records. The dependency resolver found all 53 pinned distributions for the reference environment, and the standalone UCI training CSV matched the manifest.
+The 23 existing tests passed in an isolated copy of the public files. The same copy rebuilt and validated the notebook without raw data or fitted models. The notebook has 15 numbered code cells, nine embedded tables, and four inspected figures. Its displayed costs and threshold agree with the original development and review records. The dependency resolver found all 53 pinned distributions for the reference environment, and the standalone UCI training CSV matched the manifest.
 
 All 19 inputs named in the original lock matched their recorded digests. The lock retained SHA-256 `ee6ec7fb1e002b6cd97ba8ff9f9eca75edbad1661d7514d71ecda9c89c4e3377`. This phase used reporting and synthetic checks. It did not open the hold-out or its archive, refit models, or rerun the original comparison.
