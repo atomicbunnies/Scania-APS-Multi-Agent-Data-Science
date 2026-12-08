@@ -1,6 +1,7 @@
-"""Build and execute the training-only notebook in a fresh IPython process."""
+"""Build the presentation notebook from saved evidence and synthetic demonstrations."""
 
 import hashlib
+import importlib
 import json
 import os
 import tempfile
@@ -45,16 +46,31 @@ def make_notebook():
     """)
     code("""
     import json
+    from inspect import getsource
+    from io import BytesIO
     from pathlib import Path
 
+    import numpy as np
     import pandas as pd
-    from IPython.display import Image, Markdown, display
+    from IPython.display import Code, Image, Markdown, display
+    from matplotlib.figure import Figure
 
     artifacts = Path("artifacts")
     evidence = artifacts / "evidence"
 
     def read_json(path):
         return json.loads(path.read_text(encoding="utf-8"))
+
+    def show_source(function, start=None, stop=None):
+        source = getsource(function)
+        left = source.index(start) if start else 0
+        right = source.index(stop, left) if stop else len(source)
+        display(Code(source[left:right].rstrip(), language="python"))
+
+    def show_figure(figure):
+        with BytesIO() as buffer:
+            figure.savefig(buffer, format="png", dpi=135, bbox_inches="tight", facecolor="white")
+            display(Image(data=buffer.getvalue()))
 
     audit = read_json(artifacts / "audit.json")
     development = read_json(artifacts / "development.json")
@@ -80,6 +96,65 @@ def make_notebook():
         "These same validation outcomes were used to choose the operating policy. "
         "Independent official hold-out evaluation is pending."
     ))
+    """)
+
+    narrative("""
+    ## Specialist agents and review gates
+
+    This notebook reads aggregate evidence from the completed development run. It displays excerpts from the project and runs small synthetic demonstrations. The agent handoffs and fitted-model results below come from the original execution records.
+    """)
+    code("""
+    figure = Figure(figsize=(11, 2.2))
+    ax = figure.add_subplot()
+    ax.set_axis_off()
+    stages = [("Data audit", "Input and split gate"),
+              ("Modeling", "Fit and cost checks"),
+              ("Independent review", "Reconcile and approve"),
+              ("Reporting", "Verify saved outputs")]
+    ax.text(.5, .91, "Codex coordinator assigns work and routes corrections",
+            ha="center", transform=ax.transAxes, weight="bold", color="#123047")
+    for i, (role, gate) in enumerate(stages):
+        x = .125 + .25 * i
+        ax.text(x, .52, role, transform=ax.transAxes, ha="center", va="center",
+                color="white", weight="bold", bbox={"boxstyle": "round,pad=.40", "fc": "#23678c", "ec": "none"})
+        ax.text(x, .25, gate, transform=ax.transAxes, ha="center", color="#123047")
+        if i < len(stages) - 1:
+            ax.annotate("", xy=(x + .145, .52), xytext=(x + .106, .52),
+                        xycoords="axes fraction", arrowprops={"arrowstyle": "->", "color": "#23678c"})
+    ax.text(.5, .03, "Failed checks return to the responsible specialist for a documented recheck",
+            ha="center", transform=ax.transAxes, color="#485a6b")
+    show_figure(figure)
+    """)
+
+    code(r"""
+    roles = {
+        "data": ("scania-data-audit", "Verified input, audit, and splits"),
+        "modeling": ("scania-cost-modeling", "Fitted candidates and threshold comparison"),
+        "review": ("scania-independent-review", "Independent reconciliation and verdict"),
+        "reporting": ("scania-reporting", "Executed Phase 2 notebook and rich-output checks"),
+    }
+    for role, (skill, handoff) in roles.items():
+        body = (Path("skills") / skill / "SKILL.md").read_text().split("---", 2)[2].strip()
+        instruction = body.split(". ", 1)[0].rstrip(".") + "."
+        record = read_json(evidence / f"stage-{role}.json")
+        decision = read_json(evidence / f"rehearsal-{role}.json")["decision"]
+        assert decision and record.get("exit_code", 0) == 0
+        display(Markdown(f"**{role.title()} · `{skill}`**  "
+                         f"\n> {instruction}\n\nRecorded handoff · {handoff}."))
+    """)
+
+    narrative("""
+    ## Training data provenance and parsing
+
+    The next output displays the real loader and the lines where the parser handles missing tokens. The published audit below gives the actual dataset inspection results. These presentation cells use published evidence and synthetic inputs.
+    """)
+    code("""
+    from src.data import load_training, parse_aps_csv
+
+    show_source(load_training, stop="    if labels.value_counts")
+    show_source(parse_aps_csv, start="                    if token == ", stop="                features[rows")
+    print(f"Verified training shape: {audit['official_training']['rows']:,} records, "
+          f"{len(audit['features'])} predictors plus the class column.")
     """)
 
     narrative("""
@@ -133,12 +208,55 @@ def make_notebook():
     """)
 
     narrative("""
+    ## Stratification and row identity
+
+    Stratification keeps the rare APS class represented in every partition. The project builds the outer validation split first and creates all five CV folds inside the fitting partition. Row IDs remain attached to each record. An identical predictor fingerprint would keep duplicate records together.
+    """)
+    code("""
+    from src.data import make_splits
+
+    show_source(make_splits, start="        fit = rows[fitting]", stop="        except ValueError")
+    demo_labels = np.tile([0, 0, 0, 1, 1], 50)
+    demo_splits, demo_split = make_splits(demo_labels, np.arange(len(demo_labels)), protocol)
+    assert not np.intersect1d(demo_splits["fit"], demo_splits["validation"]).size
+    print("Synthetic demonstration:", demo_split["strategy"],
+          "| fit", len(demo_splits["fit"]), "| validation", len(demo_splits["validation"]))
+    print("Recorded development split:", audit["split"]["strategy"],
+          "| positives per partition:", counts["APS faults"].to_dict())
+    """)
+
+    narrative("""
     ## Models and selection protocol
 
     The preregistered panel contains two constant-decision baselines, two class-weighted logistic regressions, and two histogram gradient boosting variants. Logistic regression uses median imputation and standard scaling, with optional missingness indicators. Boosting handles missing values in the tree splits. Class weighting and threshold choice address imbalance. No resampling was used.
 
     Each model is a scikit-learn `Pipeline` fitted on the matching training IDs. The five-fold diagnostics use a fixed 0.50 threshold and show fold variation. The primary criterion was the smallest total cost on the fixed development validation partition after threshold tuning. Every distinct score and both constant decisions were considered. Ties favor fewer false negatives, then the higher threshold. Exact model-cost ties follow the preregistered candidate order.
 
+    """)
+
+    code("""
+    from src.modeling import make_pipeline
+
+    show_source(make_pipeline)
+    for name in ("all_negative", "logistic_balanced", "hist_balanced"):
+        pipeline = make_pipeline(name, protocol["candidates"][name], [0], ["demo_sensor"], protocol["seed"])
+        print(name, "→", " → ".join(type(step).__name__ for _, step in pipeline.steps))
+    print("Constructed unfitted examples from the recorded settings.")
+    """)
+
+    code("""
+    from src.modeling import _fit_score
+
+    show_source(_fit_score, stop="    return pipeline")
+    assert all(
+        candidate["fit_scope"]["fit_rows"] == development["fit_rows"]
+        and candidate["fit_scope"]["validation_rows"] == development["validation_rows"]
+        for candidate in candidates.values()
+    )
+    print("Recorded outer fit scope verified for all six candidates.")
+    """)
+
+    narrative("""
     ## Cross-validation diagnostics on the fitting partition
 
     Average precision (AP) weights precision by successive increases in recall. ROC-AUC measures ranking over false-positive and true-positive rates. The standard deviations below describe fold-to-fold variation.
@@ -159,6 +277,23 @@ def make_notebook():
             "Cost/record SD": cv["std"]["cost_per_record"],
         })
     display(pd.DataFrame(cv_rows).set_index("Candidate").round(4))
+    """)
+
+    narrative("""
+    ## Choosing a cost-sensitive threshold
+
+    Lowering the threshold can catch more APS faults at the cost of extra inspections. A missed fault costs 50 times as much as an unnecessary inspection. The sweep examines all distinct scores and both constant decisions. It favors fewer missed faults, then the higher threshold, on a cost tie.
+    """)
+    code("""
+    from src.modeling import _fit_candidates, select_threshold
+
+    show_source(_fit_candidates, start="        for number,", stop="        tuned =")
+    show_source(select_threshold)
+    demo_threshold = select_threshold([0, 0, 1, 1], [0.10, 0.65, 0.60, 0.80])
+    assert demo_threshold == {"threshold": 0.6, "fp": 1, "fn": 0, "tp": 2, "cost": 10}
+    print("Executed synthetic sweep:", demo_threshold)
+    print("Recorded development threshold:", candidates[selected]["threshold"],
+          "| validation cost:", chosen["cost"])
     """)
 
     narrative("""
@@ -185,7 +320,34 @@ def make_notebook():
     comparison = pd.DataFrame(rows).set_index("Candidate")
     display(comparison.iloc[:, :8].round(4))
     display(comparison.iloc[:, 8:].round(4))
-    display(Image(data=(artifacts / "development.png").read_bytes()))
+    figure = Figure(figsize=(8, 3.0), layout="constrained")
+    ax = figure.add_subplot()
+    index = np.arange(len(comparison))
+    ax.barh(index - .18, comparison["Cost at 0.50"], .32, color="#aebdca", label="Fixed 0.50")
+    ax.barh(index + .18, comparison["Chosen cost"], .32, color="#167d82", label="Chosen policy")
+    ax.set(yticks=index, yticklabels=[name.replace("_", " ") for name in names],
+           xlabel="Cost units", title="Development validation cost by candidate")
+    ax.invert_yaxis()
+    ax.legend(frameon=False)
+    show_figure(figure)
+    """)
+
+    code("""
+    matrix = [[chosen["tn"], chosen["fp"]], [chosen["fn"], chosen["tp"]]]
+    assert sum(map(sum, matrix)) == development["validation_rows"]
+    assert 10 * matrix[0][1] + 500 * matrix[1][0] == chosen["cost"]
+    figure = Figure(figsize=(5.2, 3.6), layout="constrained")
+    ax = figure.add_subplot()
+    ax.imshow([[0, 1], [1, 0]], cmap="Blues", vmin=-.3, vmax=2.7)
+    for row in range(2):
+        for col in range(2):
+            ax.text(col, row, f"{matrix[row][col]:,}", ha="center", va="center",
+                    color="#123047", fontsize=16, weight="bold")
+    ax.set(xticks=[0, 1], xticklabels=["Other fault", "APS fault"],
+           yticks=[0, 1], yticklabels=["Other fault", "APS fault"],
+           xlabel="Predicted", ylabel="Actual", title="Selected policy · development validation")
+    show_figure(figure)
+    print("The darker cells mark errors. Each cell shows a record count.")
     """)
 
     narrative("""
@@ -196,32 +358,23 @@ def make_notebook():
     Stage decisions are traceable to specialist-authored artifacts. The coordination record summarizes actual native assignments and replies. Raw per-child JSONL was unavailable in this managed session. The reporting specialist tested the presentation path on a synthetic fixture before building this notebook.
     """)
     code("""
-    roles = {
-        "data": ("Data quality, grouped splits, and EDA", "scania-data-audit"),
-        "modeling": ("Pipeline fitting and threshold comparison", "scania-cost-modeling"),
-        "review": ("Independent reconciliation of scopes, metrics, and selection", "scania-independent-review"),
-        "reporting": ("Execution and saved rich-output checks", "scania-reporting"),
-    }
-    task_rows = []
-    for role, (assignment, skill) in roles.items():
-        rehearsal_path = f"rehearsal-{role}.json"
-        rehearsal = read_json(evidence / rehearsal_path)
-        gate = "Synthetic rich output verified"
-        if role != "reporting":
-            access = read_json(evidence / f"access-{role}.json")
-            assert access["status"] == "passed"
-            assert access["opened_read_only"] == ["aps_failure_training_set.csv"] and not access["denied"]
-            gate = "Training CSV only in guarded command"
-        task_rows.append({
-            "Native task": f"/root/{role}", "Assignment": assignment, "Skill": skill,
-            "Rehearsal record": rehearsal_path, "Rehearsal decision": rehearsal["decision"],
-            "Observed gate": gate,
-        })
-    display(pd.DataFrame(task_rows).set_index("Native task"))
-    print(f"Independent verification: {verification['decision']}")
-    print(f"Synthetic verification tests passed: {review['synthetic_tests_passed']}")
-    for finding in verification["findings"]:
-        print(f"• {finding}")
+    for role in ("data", "modeling", "review"):
+        access = read_json(evidence / f"access-{role}.json")
+        assert access["status"] == "passed" and not access["denied"]
+        assert access["opened_read_only"] == ["aps_failure_training_set.csv"]
+    assert verification["fit_and_validation_coverage"] == training["rows"]
+    assert verification["cv_metrics_reconciled_to_saved_scores"]
+    assert all(audit["split"]["checks"].values())
+    assert verification["verified_cost"][selected] == chosen["cost"]
+    display(pd.DataFrame([
+        ("Guarded data opens", "Training CSV only in three stages", "Keep official test data out of development"),
+        ("Split coverage and overlap", f"{training['rows']:,} rows, disjoint IDs and fingerprints", "Prevent row or duplicate reuse across partitions"),
+        ("Class proportions", "1.67% APS in both outer partitions", "Keep rare faults represented"),
+        ("Pipeline scope and target", "Fit-scope hashes and predictor schema verified", "Keep validation rows and the label out of fitting inputs"),
+        ("Metric reconciliation", "Six policies and 30 candidate-fold score sets", "Tie the reported costs to saved predictions"),
+        ("Controlled test suite", f"{review['synthetic_tests_passed']} tests passed", "Exercise failure detection on synthetic inputs"),
+    ], columns=["Check", "Observed result", "Why it matters"]))
+    print(f"Independent decision: {verification['decision']}")
     first_audit = read_json(evidence / "stage-data-attempt-1.json")
     rerun_audit = read_json(evidence / "stage-data.json")
     print(f"Actual parser correction: {first_audit['diagnosis']['correction']}")
@@ -248,7 +401,10 @@ def make_notebook():
               f"{difference:.2e}, changed decisions {changed}.")
     correction = read_json(evidence / "data-split-correction.json")
     overlap = read_json(evidence / "rehearsal-review.json")["checks"]
-    print(f"Synthetic grouped split correction: {correction['correction']}")
+    assert correction["recheck"]["exit_code"] == 0
+    display(Markdown("**Synthetic grouped-split correction.** The original shuffled split missed "
+                     "the prevalence tolerance. Seeded group relabeling kept group counts associated, "
+                     "and the recheck passed. The real training split used ordinary stratification."))
     print(f"Grouped split recheck exit code: {correction['recheck']['exit_code']}")
     print(f"Synthetic overlap check: {overlap[0]['stdout'].strip()} → {overlap[1]['stdout'].strip()}")
     """)
@@ -274,9 +430,11 @@ def make_notebook():
     """)
 
     narrative("""
-    **Presentation pacing · about 14 minutes**
+    ## Conclusion and limitations
 
-    2 minutes on the maintenance decision and summary, 3 on data and plots, 4 on models and cost, 3 on agent evidence and verification, and 2 on the frozen evaluation and limitations.
+    The development result shows how weighting and the operating threshold change the maintenance tradeoff. The independent official score is still pending. Similar faults in another fleet or period may have different missing-data patterns or costs.
+
+    **Presentation pacing · about 15 minutes.** Spend 3 minutes on the problem and agents, 4 on data and leakage controls, 5 on models and operating cost, and 3 on verification and the pending evaluation.
     """)
 
     return nbf.v4.new_notebook(
@@ -333,10 +491,9 @@ def verify_notebook(path):
                 images.append(hashlib.sha256(image).hexdigest())
             if "text/html" in data and "<table" in data["text/html"]:
                 tables += 1
-    expected = [hashlib.sha256((ARTIFACTS / name).read_bytes()).hexdigest()
-                for name in ("eda.png", "development.png")]
-    if images != expected or tables != 8:
-        raise ValueError(f"Notebook lacks the expected embedded plots or tables: {len(images)} plots, {tables} tables")
+    eda = hashlib.sha256((ARTIFACTS / "eda.png").read_bytes()).hexdigest()
+    if len(cells) != 15 or len(images) != 4 or images[1] != eda or tables != 8:
+        raise ValueError(f"Unexpected notebook coverage: {len(cells)} code cells, {len(images)} plots, {tables} tables")
     return {"code_cells": len(cells), "html_tables": tables, "embedded_png_sha256": images}
 
 
@@ -345,6 +502,10 @@ def main():
     os.chdir(ROOT)
     with tempfile.TemporaryDirectory(prefix="scania-notebook-") as temporary:
         os.environ["IPYTHONDIR"] = temporary
+        os.environ["MPLCONFIGDIR"] = temporary
+        os.environ["XDG_CACHE_HOME"] = temporary
+        # Initialize Matplotlib before collecting notebook cell output.
+        importlib.import_module("matplotlib.figure")
         work = Path(temporary) / NOTEBOOK.name
         notebook = make_notebook()
         execute_notebook(notebook)
