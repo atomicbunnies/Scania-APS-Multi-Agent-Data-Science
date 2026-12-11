@@ -1,0 +1,71 @@
+{
+  "selected_model": "hist_balanced",
+  "rows": 16000,
+  "panel": {
+    "hist_balanced": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 15191,
+      "fp": 434,
+      "fn": 13,
+      "tp": 362,
+      "accuracy": 0.9720625,
+      "precision": 0.4547738693467337,
+      "recall": 0.9653333333333334,
+      "f1": 0.6182749786507259,
+      "roc_auc": 0.993867776,
+      "average_precision": 0.9044454194457147,
+      "cost": 10840,
+      "cost_per_record": 0.6775
+    },
+    "all_negative": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 15625,
+      "fp": 0,
+      "fn": 375,
+      "tp": 0,
+      "accuracy": 0.9765625,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "average_precision": 0.0234375,
+      "cost": 187500,
+      "cost_per_record": 11.71875
+    },
+    "all_positive": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 0,
+      "fp": 15625,
+      "fn": 0,
+      "tp": 375,
+      "accuracy": 0.0234375,
+      "precision": 0.0234375,
+      "recall": 1.0,
+      "f1": 0.04580152671755725,
+      "roc_auc": 0.5,
+      "average_precision": 0.0234375,
+      "cost": 156250,
+      "cost_per_record": 9.765625
+    },
+    "logistic_balanced": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 15202,
+      "fp": 423,
+      "fn": 29,
+      "tp": 346,
+      "accuracy": 0.97175,
+      "precision": 0.44993498049414826,
+      "recall": 0.9226666666666666,
+      "f1": 0.6048951048951049,
+      "roc_auc": 0.9675050666666667,
+      "average_precision": 0.7905285970099019,
+      "cost": 18730,
+      "cost_per_record": 1.170625
+    }
+  },
+  "lock_sha256": "ee6ec7fb1e002b6cd97ba8ff9f9eca75edbad1661d7514d71ecda9c89c4e3377"
+}

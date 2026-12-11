@@ -47,4 +47,6 @@ To rebuild the presentation using the published Phase 2 artifacts, run the follo
 .venv/bin/python -m scripts.build_notebook
 ```
 
-For a new specialist-agent execution, use the [runbook](workflow/RUNBOOK.md) in a Codex environment with native subagent collaboration enabled and an authenticated account. A person can run the numerical commands without Codex. The official evaluator requires separate authorization for the original lock.
+For a new specialist-agent execution, use the [runbook](workflow/RUNBOOK.md) in a Codex environment with native subagent collaboration enabled and an authenticated account. A person can run the numerical commands without Codex.
+
+The original official evaluator was released once after explicit authorization and its verified aggregate output is published. Do not invoke it again: the local exclusive attempt marker records completion. The public final verifier can be inspected in `src/verify_official.py`, but exact replay requires the private frozen model snapshot and official CSV, which are intentionally excluded from Git.

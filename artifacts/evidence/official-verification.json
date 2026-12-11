@@ -1,0 +1,138 @@
+{
+  "decision": "pass",
+  "method": "Independent replay of the frozen panel with sklearn metric reconstruction; no fit, threshold search, or row-level output.",
+  "lock_sha256": "ee6ec7fb1e002b6cd97ba8ff9f9eca75edbad1661d7514d71ecda9c89c4e3377",
+  "pinned_inputs_verified": 19,
+  "model_sha256_before_and_after": "ea1fd7a558f75049b5f758b863f3bbf9456de83c19170ee9fa44c788ca521a4d",
+  "dataset": {
+    "path": "data/raw/aps_failure_test_set.csv",
+    "sha256": "2cdf6f7661c7b4c63333c93cdec36a3a82350176b604a2312cf82799fb2712f3",
+    "bytes": 11943558,
+    "preamble_lines": 20,
+    "rows": 16000,
+    "predictors": 170,
+    "positives": 375,
+    "negatives": 15625
+  },
+  "selected_model": "hist_balanced",
+  "selected_threshold": 0.08521845204385863,
+  "panel_metrics_verified": {
+    "hist_balanced": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 15191,
+      "fp": 434,
+      "fn": 13,
+      "tp": 362,
+      "accuracy": 0.9720625,
+      "precision": 0.4547738693467337,
+      "recall": 0.9653333333333334,
+      "f1": 0.6182749786507259,
+      "roc_auc": 0.993867776,
+      "average_precision": 0.9044454194457147,
+      "cost": 10840,
+      "cost_per_record": 0.6775
+    },
+    "all_negative": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 15625,
+      "fp": 0,
+      "fn": 375,
+      "tp": 0,
+      "accuracy": 0.9765625,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "average_precision": 0.0234375,
+      "cost": 187500,
+      "cost_per_record": 11.71875
+    },
+    "all_positive": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 0,
+      "fp": 15625,
+      "fn": 0,
+      "tp": 375,
+      "accuracy": 0.0234375,
+      "precision": 0.0234375,
+      "recall": 1.0,
+      "f1": 0.04580152671755725,
+      "roc_auc": 0.5,
+      "average_precision": 0.0234375,
+      "cost": 156250,
+      "cost_per_record": 9.765625
+    },
+    "logistic_balanced": {
+      "n": 16000,
+      "positives": 375,
+      "tn": 15202,
+      "fp": 423,
+      "fn": 29,
+      "tp": 346,
+      "accuracy": 0.97175,
+      "precision": 0.44993498049414826,
+      "recall": 0.9226666666666666,
+      "f1": 0.6048951048951049,
+      "roc_auc": 0.9675050666666667,
+      "average_precision": 0.7905285970099019,
+      "cost": 18730,
+      "cost_per_record": 1.170625
+    }
+  },
+  "selected_cost_reduction_vs_all_negative": 0.9421866666666666,
+  "warnings": {
+    "model_load": [],
+    "prediction_replay": {
+      "hist_balanced": [
+        {
+          "category": "UserWarning",
+          "message": "Could not find the number of physical cores for the following reason:\ninvalid literal for int() with base 10: ''\nReturning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use."
+        }
+      ],
+      "all_negative": [],
+      "all_positive": [],
+      "logistic_balanced": [
+        {
+          "category": "RuntimeWarning",
+          "message": "divide by zero encountered in matmul"
+        },
+        {
+          "category": "RuntimeWarning",
+          "message": "overflow encountered in matmul"
+        },
+        {
+          "category": "RuntimeWarning",
+          "message": "invalid value encountered in matmul"
+        }
+      ]
+    },
+    "logistic_numerical_check": {
+      "logistic_balanced": {
+        "method": "NumPy einsum plus SciPy expit, avoiding sklearn safe_sparse_dot",
+        "maximum_absolute_probability_difference": 6.217248937900877e-15,
+        "threshold_decision_disagreements": 0,
+        "reported_cost": 18730,
+        "alternate_arithmetic_cost": 18730,
+        "alternate_arithmetic_confusion": {
+          "tn": 15202,
+          "fp": 423,
+          "fn": 29,
+          "tp": 346
+        }
+      }
+    }
+  },
+  "checks": {
+    "dataset_integrity": true,
+    "frozen_inputs_and_models": true,
+    "prediction_coverage_and_validity": true,
+    "confusion_totals": true,
+    "metrics_reconstructed": true,
+    "costs_reconstructed": true,
+    "locked_protocol_followed": true,
+    "no_fit_or_threshold_search": true
+  }
+}

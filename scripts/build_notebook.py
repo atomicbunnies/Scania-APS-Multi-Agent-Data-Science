@@ -36,7 +36,7 @@ def make_notebook():
     narrative("""
     # Scania APS failure triage
 
-    **CMPE 255 · Data Mining · Development results**
+    **CMPE 255 · Data Mining · Final verified results**
 
     The task is to distinguish air-pressure-system (APS) component failures from failures unrelated to the APS. The negative class represents other recorded faults. Flagging an APS case triggers a workshop inspection. A false positive causes an unnecessary APS inspection, while a false negative misses a fault that may lead to a breakdown. The benchmark charges 500 cost units per missed APS fault and 10 per false alarm.
 
@@ -75,8 +75,10 @@ def make_notebook():
     audit = read_json(artifacts / "audit.json")
     development = read_json(artifacts / "development.json")
     verification = read_json(evidence / "verification.json")
+    official_verification = read_json(evidence / "official-verification.json")
     review = read_json(evidence / "stage-review.json")
     lock = read_json(artifacts / "final-lock.json")
+    official = read_json(artifacts / "official-holdout.json")
     protocol = read_json(Path("workflow/protocol.json"))
     names = protocol["model_tie_order"]
     candidates = development["candidates"]
@@ -85,8 +87,14 @@ def make_notebook():
     majority_cost = candidates["all_negative"]["tuned"]["cost"]
     assert selected == verification["selected_model"] == lock["selected_model"]
     assert review["decision"] == verification["decision"] == "pass"
+    assert official_verification["decision"] == "pass"
+    assert official["selected_model"] == selected
+    assert official["lock_sha256"] == official_verification["lock_sha256"]
 
     reduction = 1 - chosen["cost"] / majority_cost
+    official_chosen = official["panel"][selected]
+    official_baseline = official["panel"]["all_negative"]
+    official_reduction = 1 - official_chosen["cost"] / official_baseline["cost"]
     display(Markdown(
         f"The selected development policy was **{selected.replace('_', ' ')}**. "
         f"It incurred **{chosen['cost']:,}** validation cost units, compared with "
@@ -94,7 +102,11 @@ def make_notebook():
         f"It detected **{chosen['tp']:,}** APS faults, missed **{chosen['fn']:,}**, "
         f"and produced **{chosen['fp']:,}** unnecessary inspections. "
         "These same validation outcomes were used to choose the operating policy. "
-        "Independent official hold-out evaluation is pending."
+        f"On the untouched **16,000-row official hold-out**, the frozen policy detected "
+        f"**{official_chosen['tp']:,} of {official_chosen['positives']:,}** APS faults, missed "
+        f"**{official_chosen['fn']:,}**, and produced **{official_chosen['fp']:,}** false alarms. "
+        f"Its official cost was **{official_chosen['cost']:,}**, which is "
+        f"**{official_reduction:.1%} lower** than the all-negative baseline."
     ))
     """)
 
@@ -417,35 +429,91 @@ def make_notebook():
         changed = result["threshold_decision_disagreements_using_raw_einsum_rounding"]
         print(f"Alternate scoring for {name} ({panel_status}): maximum score difference "
               f"{difference:.2e}, changed decisions {changed}.")
-    print("These checks used development scores. Official-panel behavior is still unmeasured.")
+    official_numerical = official_verification["warnings"]["logistic_numerical_check"]["logistic_balanced"]
+    print("Official logistic warning check: maximum alternate-arithmetic score difference "
+          f"{official_numerical['maximum_absolute_probability_difference']:.2e}, "
+          f"changed decisions {official_numerical['threshold_decision_disagreements']}, "
+          f"cost {official_numerical['alternate_arithmetic_cost']:,}.")
     """)
 
     narrative("""
-    ## Final evaluation pending
+    ## Official hold-out results
 
-    The development fit and its chosen threshold are frozen together. The official test split will be opened only after explicit approval and verification of the frozen configuration. One scoring run will apply the locked pipelines and thresholds, then report the same metrics and confusion counts for the prespecified panel. Model fitting and selection are complete for this lock.
+    After explicit authorization, the evaluator verified all 19 pinned inputs and the original fitted model snapshot. It then applied the four locked policies once to the official hold-out. The selected model and threshold were not changed. The independent verifier reconstructed every metric and cost from a separate prediction replay.
 
-    Transfer to another fleet or time period requires separate evidence. Missingness patterns can change, the feature names limit causal interpretation, and these benchmark records do not reconstruct a production triage timeline.
+    The histogram model has lower official cost than every prespecified comparison. Its accuracy is slightly below the all-negative baseline because accuracy rewards the dominant class, but it catches 362 of 375 APS faults. Cost, recall, and precision explain the practical tradeoff more clearly.
     """)
     code("""
-    assert lock["state"] == "pending explicit user authorization"
     assert candidates[selected]["threshold"] == lock["selected_threshold"]
-    display(pd.Series(lock["panel"], name="Frozen decision threshold").rename_axis("Final candidate").to_frame())
-    print(f"Selected model: {selected}")
-    print(f"Frozen threshold: {lock['selected_threshold']}")
-    print(f"Threshold rule: {lock['threshold_rule']}")
-    print(f"Official score status: {lock['state']}")
-    print(f"Development model run: {development['resource_usage']['model_stage_wall_seconds']:.1f} s")
-    peak_mib = development["resource_usage"]["model_stage_peak_rss_bytes"] / 2**20
-    print(f"Development model process peak RSS: {peak_mib:.0f} MiB")
+    assert official_verification["selected_threshold"] == lock["selected_threshold"] == 0.08521845204385863
+    assert official_verification["panel_metrics_verified"] == official["panel"]
+    final_rows = []
+    for name, threshold in lock["panel"].items():
+        metrics = official["panel"][name]
+        final_rows.append({
+            "Policy": name, "Frozen threshold": threshold,
+            "TN": metrics["tn"], "FP": metrics["fp"], "FN": metrics["fn"], "TP": metrics["tp"],
+            "Accuracy": metrics["accuracy"], "Precision": metrics["precision"],
+            "Recall": metrics["recall"], "F1": metrics["f1"],
+            "ROC-AUC": metrics["roc_auc"], "AP": metrics["average_precision"],
+            "Cost": metrics["cost"], "Cost/record": metrics["cost_per_record"],
+        })
+    final_comparison = pd.DataFrame(final_rows).set_index("Policy")
+    display(final_comparison.round(4))
+
+    development_selected = development["candidates"][selected]["tuned"]
+    dev_test = pd.DataFrame([
+        {"Split": "Development validation", **development_selected},
+        {"Split": "Official hold-out", **official_chosen},
+    ]).set_index("Split")
+    display(dev_test[["n", "positives", "tn", "fp", "fn", "tp", "accuracy", "precision",
+                      "recall", "f1", "roc_auc", "average_precision", "cost", "cost_per_record"]].round(4))
+
+    figure = Figure(figsize=(10.5, 3.7), layout="constrained")
+    cost_ax, matrix_ax = figure.subplots(1, 2, width_ratios=[1.15, 1])
+    costs = final_comparison["Cost"]
+    positions = np.arange(len(costs))
+    cost_ax.barh(positions, costs, color=["#167d82", "#aebdca", "#aebdca", "#23678c"])
+    cost_ax.set(yticks=positions, yticklabels=[name.replace("_", " ") for name in costs.index],
+                xlabel="Cost units", title="Official hold-out cost")
+    cost_ax.invert_yaxis()
+    cost_ax.grid(alpha=.25, axis="x")
+    final_matrix = [[official_chosen["tn"], official_chosen["fp"]],
+                    [official_chosen["fn"], official_chosen["tp"]]]
+    matrix_ax.imshow([[0, 1], [1, 0]], cmap="Blues", vmin=-.3, vmax=2.7)
+    for row in range(2):
+        for col in range(2):
+            matrix_ax.text(col, row, f"{final_matrix[row][col]:,}", ha="center", va="center",
+                           color="#123047", fontsize=15, weight="bold")
+    matrix_ax.set(xticks=[0, 1], xticklabels=["Other fault", "APS fault"],
+                  yticks=[0, 1], yticklabels=["Other fault", "APS fault"],
+                  xlabel="Predicted", ylabel="Actual", title="Selected official confusion matrix")
+    show_figure(figure)
+
+    checks = official_verification["checks"]
+    display(pd.Series(checks, name="Passed").rename_axis("Independent final check").to_frame())
+    logistic_check = official_verification["warnings"]["logistic_numerical_check"]["logistic_balanced"]
+    display(pd.DataFrame([{
+        "Benchmark": "logistic_balanced",
+        "Observed prediction warnings": len(official_verification["warnings"]["prediction_replay"]["logistic_balanced"]),
+        "Maximum probability difference": logistic_check["maximum_absolute_probability_difference"],
+        "Changed threshold decisions": logistic_check["threshold_decision_disagreements"],
+        "Reported cost": logistic_check["reported_cost"],
+        "Alternate-arithmetic cost": logistic_check["alternate_arithmetic_cost"],
+    }]).set_index("Benchmark"))
+    print(f"Frozen selected policy: {selected} at threshold {lock['selected_threshold']}")
+    print(f"Official cost reduction versus all-negative: {official_reduction:.2%}")
+    print("No model fitting, threshold search, or post-hold-out selection occurred.")
     """)
 
     narrative("""
     ## Conclusion and limitations
 
-    The development result shows how weighting and the operating threshold change the maintenance tradeoff. The independent official score is still pending. Similar faults in another fleet or period may have different missing-data patterns or costs.
+    The frozen histogram policy generalized well to the official hold-out: recall increased from 96.0% to 96.5%, precision increased from 37.8% to 45.5%, and cost per record increased modestly from 0.597 to 0.678. The total official cost was 10,840, compared with 187,500 for predicting every case as non-APS.
 
-    **Presentation pacing · about 15 minutes.** Spend 3 minutes on the problem and agents, 4 on data and leakage controls, 5 on models and operating cost, and 3 on verification and the pending evaluation.
+    The predictors are anonymized, so the result cannot explain which physical sensors cause a fault. The benchmark does not establish truck-level or time-based independence, and results may change for another fleet, period, missingness pattern, or cost policy. The logistic benchmark emitted numerical matrix-multiplication warnings. Alternate arithmetic changed its probabilities by at most about `6.22 × 10⁻¹⁵`, changed no decisions, and reproduced the same cost; the underlying host-specific warning cause remains unresolved.
+
+    **Presentation pacing · about 15 minutes.** Spend 3 minutes on the problem and agents, 4 on data and leakage controls, 5 on development and final results, and 3 on verification and limitations.
     """)
 
     return nbf.v4.new_notebook(
@@ -503,7 +571,7 @@ def verify_notebook(path):
             if "text/html" in data and "<table" in data["text/html"]:
                 tables += 1
     eda = hashlib.sha256((ARTIFACTS / "eda.png").read_bytes()).hexdigest()
-    if len(cells) != 15 or len(images) != 4 or images[1] != eda or tables != 9:
+    if len(cells) != 15 or len(images) != 5 or images[1] != eda or tables != 12:
         raise ValueError(f"Unexpected notebook coverage: {len(cells)} code cells, {len(images)} plots, {tables} tables")
     return {"code_cells": len(cells), "html_tables": tables, "embedded_png_sha256": images}
 
