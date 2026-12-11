@@ -46,13 +46,14 @@ def make_notebook():
     """)
     code("""
     import json
+    from html import escape
     from inspect import getsource
     from io import BytesIO
     from pathlib import Path
 
     import numpy as np
     import pandas as pd
-    from IPython.display import Code, Image, Markdown, display
+    from IPython.display import HTML, Image, Markdown, display
     from matplotlib.figure import Figure
 
     artifacts = Path("artifacts")
@@ -65,7 +66,15 @@ def make_notebook():
         source = getsource(function)
         left = source.index(start) if start else 0
         right = source.index(stop, left) if stop else len(source)
-        display(Code(source[left:right].rstrip(), language="python"))
+        snippet = escape(source[left:right].rstrip())
+        display(HTML(
+            '<pre aria-label="Python source excerpt" style="margin:0.5em 0; padding:14px; '
+            'overflow-x:auto; white-space:pre; tab-size:4; border:1px solid #64748b; '
+            'border-radius:6px; background-color:#111827; color:#f8fafc; '
+            'font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; '
+            'font-size:13px; line-height:1.5;"><code style="background:transparent; '
+            f'color:#f8fafc; font:inherit;">{snippet}</code></pre>'
+        ))
 
     def show_figure(figure):
         with BytesIO() as buffer:
@@ -554,7 +563,7 @@ def verify_notebook(path):
     notebook = nbf.read(path, as_version=4)
     nbf.validate(notebook)
     cells = [cell for cell in notebook.cells if cell.cell_type == "code"]
-    images, tables = [], 0
+    images, tables, source_panels = [], 0, 0
     for number, cell in enumerate(cells, 1):
         if (
             cell.source.splitlines()[0] != f"# [{number}]" or cell.execution_count != number or not cell.outputs
@@ -570,10 +579,25 @@ def verify_notebook(path):
                 images.append(hashlib.sha256(image).hexdigest())
             if "text/html" in data and "<table" in data["text/html"]:
                 tables += 1
+            if "text/html" in data and 'aria-label="Python source excerpt"' in data["text/html"]:
+                source_panels += 1
+                html = data["text/html"]
+                if (
+                    "background-color:#111827" not in html
+                    or "color:#f8fafc" not in html
+                    or ".output_html" in html
+                ):
+                    raise ValueError("Source excerpt is missing theme-independent contrast")
     eda = hashlib.sha256((ARTIFACTS / "eda.png").read_bytes()).hexdigest()
-    if len(cells) != 15 or len(images) != 5 or images[1] != eda or tables != 12:
-        raise ValueError(f"Unexpected notebook coverage: {len(cells)} code cells, {len(images)} plots, {tables} tables")
-    return {"code_cells": len(cells), "html_tables": tables, "embedded_png_sha256": images}
+    if len(cells) != 15 or len(images) != 5 or images[1] != eda or tables != 12 or source_panels != 7:
+        raise ValueError(
+            f"Unexpected notebook coverage: {len(cells)} code cells, {len(images)} plots, "
+            f"{tables} tables, {source_panels} source panels"
+        )
+    return {
+        "code_cells": len(cells), "html_tables": tables,
+        "source_code_panels": source_panels, "embedded_png_sha256": images,
+    }
 
 
 def main():
