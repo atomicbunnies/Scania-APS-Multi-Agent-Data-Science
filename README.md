@@ -10,7 +10,7 @@ On the 12,000-row development validation split, class-weighted histogram gradien
 
 After explicit authorization, the frozen policy was evaluated once on the untouched 16,000-row official hold-out. It detected **362 of 375** APS faults, missed **13**, and produced **434** unnecessary inspections. Its total cost was **10,840**, compared with **187,500** for the all-negative baseline: a **94.2% reduction**. Official accuracy was **97.21%**, precision **45.48%**, recall **96.53%**, F1 **61.83%**, ROC-AUC **99.39%**, and average precision **90.44%**. The independent replay verified the data and model hashes, prediction coverage, confusion totals, metrics, and cost without fitting or threshold search. [Executed notebook](Scania_APS.ipynb) · [Official metrics](artifacts/official-holdout.json) · [Independent final verification](artifacts/evidence/official-verification.json)
 
-**Presentation video:** Pending recording and upload.
+**Presentation video:** [Watch on YouTube](https://www.youtube.com/watch?v=3h2Z_WW9Jyk)
 
 ## Presentation and reproduction
 
